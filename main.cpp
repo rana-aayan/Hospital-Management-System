@@ -1,0 +1,157 @@
+#include <iostream>
+#include <string>
+#include <fstream>
+#include <sstream>
+#include <iomanip>
+#include <windows.h>
+#include <conio.h>
+
+using namespace std;
+
+// ==========================================
+// CLASS DECLARATIONS (Ammar's Task - Phase 1)
+// ==========================================
+
+class Patient {
+    private:
+        int patientId;
+        string name;
+        int age;
+        string gender;
+        string contact;
+        double balance;
+    public:
+        // Getters and setters go here
+};
+
+class Doctor {
+    private:
+        int doc_id;
+        string name;
+        string specialty;
+        int experience;
+    public:
+        // Getters and setters go here
+};
+
+class Appointment {
+    private:
+        int patientId;
+        int doctorId;
+        char date[11];
+        char time[10];
+    public:
+        // Getters and setters go here
+};
+
+class Treatment {
+    private:
+        int patientId;
+        string description;
+        double cost;
+        bool paid;
+    public:
+        // Getters and setters go here
+};
+
+// ==========================================
+// FUNCTION PROTOTYPES (The Blueprint)
+// ==========================================
+
+// --- Phase 1: Architect Tools ---
+void cleanFile();
+bool isValidRecord();
+
+// --- Phase 2: Core Data Operations ---
+void addPatient();
+void updatePatient();
+void deletePatient();
+void viewPatients();
+
+void addDoctor();
+void updateDoctor();
+void deleteDoctor();
+void viewDoctors();
+
+// --- Phase 3: Intersections ---
+void scheduleAppointment();
+void viewAppointments();
+void cancelAppointment();
+void addTreatment();
+void viewTreatments();
+void updatePayment();
+void generateBill();
+
+// --- Phase 4: Search & Polish ---
+void searchPatientsBydoc_ID();
+void searchDoctorBySpecialty();
+void viewTreatmentsByDoctor();
+void sortDoctorsByExperience();
+void removeDuplicatePatients();
+
+// ==========================================
+// MAIN FUNCTION (The App Loop)
+// ==========================================
+
+int main() {
+    // 1. Run the Architect's Engine first (Requirement)
+    // cleanFile(); 
+    
+    // 2. Dynamic Memory Allocation logic will go here
+    
+    // 3. Login System
+    // ...
+
+    // 4. Main Menu Loop
+    bool isRunning = true;
+    while (isRunning) {
+        system("cls");
+        
+        cout << "=========================================\n";
+        cout << "       HOSPITAL MANAGEMENT SYSTEM        \n";
+        cout << "=========================================\n";
+        cout << "1. Patient Management\n";
+        cout << "2. Doctor Management\n";
+        cout << "3. Appointments\n";
+        cout << "4. Treatments & Billing\n";
+        cout << "5. Search / Reports\n";
+        cout << "6. Exit\n";
+        cout << "Enter your choice: ";
+        
+        int choice;
+        cin >> choice;
+        
+        switch(choice) {
+            case 1:{
+            	// Call Patient Menu
+				break;
+			}
+            case 2:{
+            	// Call Doctor Menu
+				break;
+			}
+            case 3:{
+            	// Call Apointment Menu
+				break;
+			}
+			case 4:{
+				//  Call Treatments & Billing Menu
+				break;
+			}
+			case 5:{
+				// Call Search /  Reports Menu
+				break;
+			}
+            case 6:
+                isRunning = false;
+                break;
+            default:
+                cout << "Invalid choice. Try again.\n";
+                break;
+        }
+    }
+
+    // 5. Memory Cleanup (delete[]) will go here before exit
+    
+    return 0;
+}
