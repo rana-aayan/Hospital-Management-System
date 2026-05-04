@@ -8,10 +8,6 @@
 
 using namespace std;
 
-// ==========================================
-// CLASS DECLARATIONS (Ammar's Task - Phase 1)
-// ==========================================
-
 class Patient {
     private:
         int patientId;
@@ -32,6 +28,31 @@ class Doctor {
         int experience;
     public:
         // Getters and setters go here
+        void setdoc_id (int doctorId){
+        	doc_id = doctorId;
+		}
+		void setname (string doctorName){
+			name = doctorName;
+		}
+		}
+		void setspecialty (string DocSpec){
+			specialty = DocSpec;
+		}
+		void setexperience (int DocExp){
+			experience = DocExp;
+		}
+        int getdoc_id(){
+        	return doc_id;
+		}
+		string getname(){
+			return name;
+		}
+		string getspeciality(){
+			return speciality;
+		}
+		int getexperience(){
+			return experience;
+		}	
 };
 
 class Appointment {
