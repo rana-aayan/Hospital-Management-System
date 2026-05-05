@@ -34,7 +34,6 @@ class Doctor {
 		void setname (string doctorName){
 			name = doctorName;
 		}
-		}
 		void setspecialty (string DocSpec){
 			specialty = DocSpec;
 		}
@@ -47,8 +46,8 @@ class Doctor {
 		string getname(){
 			return name;
 		}
-		string getspeciality(){
-			return speciality;
+		string getspecialty(){
+			return specialty;
 		}
 		int getexperience(){
 			return experience;
@@ -148,7 +147,39 @@ int main() {
 				break;
 			}
             case 2:{
-            	// Call Doctor Menu
+            	ofstream 
+            	Doctor D;
+            	int Docnum;
+            	int choice;
+            	do {
+            		cout << "=========================================\n";
+            		cout << "             Doctor Management           \n";
+            		cout << "=========================================\n";
+            		cout << "1. Add Doctor\n";
+            		cout << "2. Update Doctor\n";
+            		cout << "3. Delete Doctor\n";
+            		cout << "4. View Doctors\n";
+            		cout << "Enter your choice: ";
+            		cin >> choice;
+            		switch (choice) {
+            			case 1:{
+            				// call add doctor function;
+							break;
+						}
+						case 2:{
+							// call update doctor function;
+							break;
+						}
+						case 3:{
+							// call Delete doctor function;
+							break;
+						}
+						case 4:{
+							// call view doctor function;
+							break;
+						}
+					}
+				} while ()
 				break;
 			}
             case 3:{
