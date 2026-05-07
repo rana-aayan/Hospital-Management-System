@@ -51,7 +51,8 @@ class Doctor {
 		}
 		int getexperience(){
 			return experience;
-		}	
+		}
+		
 };
 
 class Appointment {
@@ -88,10 +89,29 @@ void updatePatient();
 void deletePatient();
 void viewPatients();
 
-void addDoctor();
+void addDoctor(Doctor &D){
+	int DocID; 
+	string DocName; 
+	string DocSpec; 
+	int DocExp;
+	cout << "Enter Doctor ID: ";
+	cin >> DocID;
+	cin.ignore();
+	cout << "Enter Doctor Name: ";
+	getline(cin, DocName);
+	cout << "Enter Doctor Speciality: ";
+	getline(cin, DocSpec);
+	cout << "Enter Experience (in years): ";
+	cin >> DocExp;
+	D.setdoc_id(DocID);
+	D.setname(DocName);
+	D.setspecialty(DocSpec);
+	D.setexperience(DocExp);
+}
+
 void updateDoctor();
 void deleteDoctor();
-void viewDoctors();
+void viewDoctors();	
 
 // --- Phase 3: Intersections ---
 void scheduleAppointment();
@@ -147,23 +167,26 @@ int main() {
 				break;
 			}
             case 2:{
-            	ofstream 
-            	Doctor D;
+            	ifstream InDocFile("doctors.txt");
+            	Doctor Docs;
             	int Docnum;
             	int choice;
             	do {
-            		cout << "=========================================\n";
+            		cout << "\n=========================================\n";
             		cout << "             Doctor Management           \n";
             		cout << "=========================================\n";
             		cout << "1. Add Doctor\n";
             		cout << "2. Update Doctor\n";
             		cout << "3. Delete Doctor\n";
             		cout << "4. View Doctors\n";
+            		cout << "5. Back to Main Menu\n";
             		cout << "Enter your choice: ";
             		cin >> choice;
             		switch (choice) {
             			case 1:{
-            				// call add doctor function;
+            				addDoctor(Docs);
+            				ofstream AddDocs("doctors.txt", ios::app);
+							AddDocs << Docs.getdoc_id() << "#" << Docs.getname() << "#" << Docs.getspecialty() << "#" << Docs.getexperience() << endl;	 
 							break;
 						}
 						case 2:{
@@ -179,7 +202,7 @@ int main() {
 							break;
 						}
 					}
-				} while ()
+				} while (choice != 5);
 				break;
 			}
             case 3:{
