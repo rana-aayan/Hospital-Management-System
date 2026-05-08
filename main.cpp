@@ -18,6 +18,55 @@ class Patient {
         double balance;
     public:
         // Getters and setters go here
+        Patient(){
+        	patientId = 0;
+        	name = "patient";
+        	age = 0;
+        	gender = "NA";
+        	contact = "NA";
+        	balance = 0.0;
+		}
+		Patient (int PatID, string PatName, int patientAge, string g, string c, double b){
+			patiendId = PatID;
+			name = PatName;
+			age = patientAge;
+			gender = g;
+			contact = c;
+			balance = b;
+		}
+		void setpatientId(int PatID){
+			patientId = PatID;
+		}
+		void setpatientname(string PatName){
+			name = PatName;
+		}
+		void setpatientAge(int patientAge){
+			age = patientAge;
+		}
+		void setgender(string g){
+			gender = g;
+		}
+		void setcontact(string c){
+			contact = c;
+		}
+		void setbalance(double b){
+			balance = b;
+		}
+		int getpatiendId(){
+			return patiendId;
+		}
+		string getpatientname(){
+			return name;
+		}
+		string getpatientAge(){
+			return age;
+		}
+		string getgender(){
+			return gender;
+		}
+		string getcontact(){
+			return contact;
+		}
 };
 
 class Doctor {
@@ -27,7 +76,18 @@ class Doctor {
         string specialty;
         int experience;
     public:
-        
+        Doctor(){
+        	doc_id = 0;
+        	name = "doctor";
+        	specialty = "none";
+        	experience = 0;
+		}
+		Doctor(int doctorId, string doctorName, string DocSpec, int DocExp){
+			doc_id = doctorId;
+			name = doctorName;
+			specialty = DocSpec;
+			experience = DocExp;
+		}
         void setdoc_id (int doctorId){
         	doc_id = doctorId;
 		}
