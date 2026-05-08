@@ -17,7 +17,6 @@ class Patient {
         string contact;
         double balance;
     public:
-        // Getters and setters go here
         Patient(){
         	patientId = 0;
         	name = "patient";
@@ -27,7 +26,7 @@ class Patient {
         	balance = 0.0;
 		}
 		Patient (int PatID, string PatName, int patientAge, string g, string c, double b){
-			patiendId = PatID;
+			patientId = PatID;
 			name = PatName;
 			age = patientAge;
 			gender = g;
@@ -53,12 +52,12 @@ class Patient {
 			balance = b;
 		}
 		int getpatiendId(){
-			return patiendId;
+			return patientId;
 		}
 		string getpatientname(){
 			return name;
 		}
-		string getpatientAge(){
+		int getpatientAge(){
 			return age;
 		}
 		string getgender(){
@@ -66,6 +65,9 @@ class Patient {
 		}
 		string getcontact(){
 			return contact;
+		}
+		double getbalance(){
+			return balance;
 		}
 };
 
@@ -377,7 +379,37 @@ int main() {
         
         switch(choice) {
             case 1:{
-            	// Call Patient Menu
+            	int choice;
+            	do {
+            		cout << "\n=========================================\n";
+            		cout << "             Patient Management           \n";
+            		cout << "=========================================\n";
+            		cout << "1. Add Patient\n";
+            		cout << "2. Update Patient\n";
+            		cout << "3. Delete Patient\n";
+            		cout << "4. View Patient\n";
+            		cout << "5. Back to Main Menu\n";
+            		cout << "Enter your choice: ";
+            		cin >> choice;
+            		switch (choice) {
+            			case 1:{
+            				// add patient function
+							break;
+						}
+						case 2:{
+							// update patient function
+							break;
+						}
+						case 3:{
+							// delete patient function
+							break;
+						}
+						case 4:{
+							// view patient function
+							break;
+						}
+            		}
+            	} while (choice != 5);
 				break;
 			}
             case 2:{
