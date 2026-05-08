@@ -51,7 +51,7 @@ class Patient {
 		void setbalance(double b){
 			balance = b;
 		}
-		int getpatiendId(){
+		int getpatientId(){
 			return patientId;
 		}
 		string getpatientname(){
@@ -174,10 +174,10 @@ void loadPatientList(Patient*& PatArray, int& PatientCount){
 		string tempID, patName, tempAge, patGender, patcontact, tempBalance;
 		getline(ss, tempID, '#');
 		getline(ss, patName, '#');
-		getline(ss, patAge, '#');
+		getline(ss, tempAge, '#');
 		getline(ss, patGender, '#');
-		getline(ss, patcontace, '#');
-		getline(ss, parBalance, '#');
+		getline(ss, patcontact, '#');
+		getline(ss, tempBalance, '#');
 		int finalID = stoi(tempID);
 		int finalAge = stoi(tempAge);
 		double finalBal = stod(tempBalance);
@@ -191,7 +191,34 @@ void loadPatientList(Patient*& PatArray, int& PatientCount){
 	}
 	LoadPat.close();
 }
-void addPatient();
+void addPatient(Patient &P){
+	int PatID;
+	string PatName;
+	int age;
+	string PatGen, contact;
+	double bal;
+	cout << "Enter Patiend ID: ";
+	cin >> PatID;
+	cin.ignore();
+	cout << "Enter Patient Name: ";
+	getline(cin, PatName);
+	cout << "Enter "<< PatName << "'s Age: ";
+	cin >> age;
+	cin.ignore();
+	cout << "Enter " << PatName << "'s gender (male/female): ";
+	getline(cin, PatGen);
+	cout << "Enter " << PatName << "'s contact No: ";
+	getline(cin, contact);
+	cout << "Enter " << PatName << "'s balance: ";
+	cin >> bal;
+	P.setpatientname(PatName);
+	P.setpatientId(PatID);
+	P.setpatientAge(age);
+	P.setgender(PatGen);
+	P.setcontact(contact);
+	P.setbalance(bal);
+}
+
 void updatePatient();
 void deletePatient();
 void viewPatients();
@@ -428,6 +455,8 @@ int main() {
         
         switch(choice) {
             case 1:{
+            	Patient Pat;
+            	int PatNum;
             	int choice;
             	do {
             		cout << "\n=========================================\n";
@@ -442,7 +471,13 @@ int main() {
             		cin >> choice;
             		switch (choice) {
             			case 1:{
-            				// add patient function
+            				addPatient(Pat);
+            				ofstream AddPat("patients.txt", ios::app);
+            				AddPat << Pat.getpatientId() << "#" << Pat.getpatientname() << "#" << Pat.getpatientAge() << "#" << Pat.getgender() 
+							<< "#" << Pat.getcontact() << "#" <<  Pat.getbalance() << endl;
+            				delete[] thePatients;
+            				loadPatientList(thePatients, totalPatients);
+            				cout << "Added patient successfully, returning to main menu." << endl;
 							break;
 						}
 						case 2:{
@@ -525,6 +560,7 @@ int main() {
                 break;
         }
     }
+    delete[] thePatients;
     delete[] myDoctors;
 
     // 5. Memory Cleanup (delete[]) will go here before exit
