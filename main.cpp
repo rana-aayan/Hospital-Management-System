@@ -572,10 +572,86 @@ void viewDoctors(Doctor D[], int DocCount){
 
 // --- Phase 3: Intersections ---
 
-void loadAppointmentFile(Appointment*& appointmentArray[], int& count){
+//void loadAppointmentFile(Appointment*& appointmentArray[], int& count);
+void scheduleAppointment(Patient*& P, int patCount, Doctor* D, int docCount){
+	int PatIDcheck;
+	int PatIndex;
+	cout << "Enter Patient ID: ";
+	cin >> PatIDcheck;
+	bool Patfound = false;
+	for (int i = 0; i < patCount; i++){
+		if (P[i].getpatientId() == PatIDcheck){
+			Patfound = true;
+			PatIndex = i;
+			break;
+		}
+	}
+	if (!Patfound) {
+		cout << "No Patient with this ID found! Cancelling appointment." << endl;
+		return;
+	}
 	
+	int DocIDcheck;
+	int DocIndex;
+	cout << "Enter Doctor ID: ";
+	cin >> DocIDcheck;
+	bool Docfound = false;
+	for (int i = 0; i < docCount; i++){
+		if(D[i].getdoc_id() == DocIDcheck){
+			Docfound = true;
+			DocIndex = i;
+			break;
+		}
+	}
+	if (!Docfound) {
+        cout << "No Doctor with this ID found! Cancelling appointment." << endl;
+        return;
+    }
+	int AppointmentFee;
+	cout << "Booking Appointment for Patient " << P[PatIndex].getpatientname() << " with "
+		 << D[DocIndex].getname() << " (" << D[DocIndex].getspecialty() << ")" << endl;
+	cout << "Enter consultation fee: ";
+	cin >> AppointmentFee;
+	if (P[PatIndex].getbalance() < AppointmentFee){
+		cout << "Patient does not have enough balance\n";
+		cout << "Available Balance: " << P[PatIndex].getbalance() << endl;
+		cout << "Consultation Fee: " << AppointmentFee << endl;
+		cout << "Booking Cancelled, Update patient balance\n";
+		return;
+	}
+	double newBalance;
+	newBalance = P[PatIndex].getbalance() - AppointmentFee;
+	P[PatIndex].setbalance(newBalance);
+	cout << "Payment successful, Remaining Balance: Rs. " << newBalance << "\n";
+	char newDate[11];
+	char newTime[10];
+	cin.ignore();
+	cout << "Enter time for appointment (DD-MM-YYYY): ";
+	cin.getline(newDate, 11);
+	cout << "Enter Time (HH:MM AM/PM): ";
+	cin.getline(newTime, 10);
+	
+	Appointment A;
+	A.setpatientId(PatIDcheck);
+	A.setdoctorId(DocIDcheck);
+	A.setdate(newDate);
+	A.setTime(newTime);
+	ofstream addAppointment("appointments.txt", ios::app);
+	addAppointment << A.getpatientId() << "#" << A.getdoctorId() << "#" << A.getdate() << "#" << A.getTime() << endl;
+	addAppointment.close();
+	ofstream updatePats("patients.txt");
+    for (int i = 0; i < patCount; i++) {
+        updatePats << P[i].getpatientId() << "#" 
+                   << P[i].getpatientname() << "#" 
+                   << P[i].getpatientAge() << "#" 
+                   << P[i].getgender() << "#" 
+                   << P[i].getcontact() << "#" 
+                   << P[i].getbalance() << "\n";
+    }
+    updatePats.close();
+    cout << "\nAppointment scheduled successfully!\n";
 }
-void scheduleAppointment(Patient*& P, int patCount, Doctor* D, int docCount);
+
 void viewAppointments();
 void cancelAppointment();
 
@@ -724,7 +800,8 @@ int main() {
             case 3:{
             	Appointment myAppointment;
             	int AppointmentCount;
-            	// Call Apointment Menu
+            	Doctor D;
+            	Patient P;
             	int choice;
             	do {
             		cout << "\n=========================================\n";
@@ -733,11 +810,14 @@ int main() {
             		cout << "1. Schedule Appointments\n";
             		cout << "2. View Appointments\n";
             		cout << "3. Cancel Appointment\n";
+            		cout << "4. Back to Main Menu\n";
             		cout << "Enter your choice: ";
             		cin >> choice;
             		switch (choice) {
             			case 1:{
-            				// schedule appointments function
+            				scheduleAppointment(thePatients, totalPatients, myDoctors, totalDoctors);
+            				delete[] thePatients;
+            				loadPatientList(thePatients, totalPatients);
 							break;
 						}
 						case 2:{
