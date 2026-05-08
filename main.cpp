@@ -694,17 +694,159 @@ void scheduleAppointment(Patient*& P, int patCount, Doctor* D, int docCount){
 }
 
 void viewAppointments(Appointment A[], int totalCount){
-	cout << "------------------------------------------" << endl;
-	cout << left << setw(6) << "PatID" << setw(2) << "|" << setw(6) << "DocID" << setw(2) << "|" 
-		 << setw(13)  << "Date" << setw(2) << "|" << setw(10) << "Time" << "|" << endl;
-	cout << "------------------------------------------" << endl;
-	for (int i = 0; i < totalCount; i++){
-		cout << left << setw(6) << A[i].getpatientId() << setw(2) << "|" << setw(6) << A[i].getdoctorId() << setw(2) 
-		<< "|" << setw(13) << A[i].getdate() << setw(2) << "|" << setw(10) << A[i].getTime() << "|" << endl;
-	}
-	cout << "------------------------------------------" << endl;
+	int choice;
+	do{
+		cout << "\n=========================================\n";
+        cout << "           View Appointments             \n";
+        cout << "=========================================\n";
+		cout << "1. View appointments for a Patient\n";
+		cout << "2. View appointments for a Doctor\n";
+		cout << "3. View all appointments\n";
+		cout << "4. Go back\n";
+		cout << "Enter your choice: ";
+		cin >> choice;
+		switch (choice){
+			case 1:{
+				int tempID;
+				cout << "Enter Patient ID: ";
+				cin >> tempID;
+				int patIndex;
+				bool found = false;
+				for (int i = 0; i < totalCount; i++){
+					if (A[i].getpatientId() == tempID){
+						found = true;
+						patIndex = i;
+						break;
+					}
+				}
+				if(found){
+					cout << "\nDetails of appointment: \n";
+					cout << "Patient ID: " << A[patIndex].getpatientId() << endl;
+					cout << "Doctor ID: " << A[patIndex].getdoctorId() << endl;
+					cout << "Date: " << A[patIndex].getdate() << endl;
+					cout << "Time: " << A[patIndex].getTime() << endl;
+					return;
+				}
+				else if (!found){
+					cout << "No appointments for patient with this ID found!" << endl;
+					return;
+				}
+				break;
+			}
+			case 2: {
+   				int tempDocID;
+    			cout << "Enter Doctor ID: ";
+    			cin >> tempDocID;
+    			bool found = false;
+    			cout << "\n--------------------------------------------------\n";
+   				cout << left << setw(10) << "Pat ID" << setw(15) << "Date" << "Time" << "\n";
+ 				cout << "--------------------------------------------------\n";
+    			for (int i = 0; i < totalCount; i++) {
+      	  			if (A[i].getdoctorId() == tempDocID) {
+            			found = true;
+            			cout << left << setw(10) << A[i].getpatientId() 
+                		<< setw(15) << A[i].getdate() 
+                		<< A[i].getTime() << "\n";
+        			}
+    			}
+    			cout << "--------------------------------------------------\n";
+   				if (!found) {
+      			cout << "No appointments found for Doctor ID: " << tempDocID << ".\n";
+      			return;
+    			}
+    			return;
+   				break; 
+			}
+			case 3:{
+				cout << "\n------------------------------------------" << endl;
+				cout << left << setw(6) << "PatID" << setw(2) << "|" << setw(6) << "DocID" << setw(2) << "|" 
+		 			 << setw(13)  << "Date" << setw(2) << "|" << setw(10) << "Time" << "|" << endl;
+				cout << "------------------------------------------" << endl;
+				for (int i = 0; i < totalCount; i++){
+				cout << left << setw(6) << A[i].getpatientId() << setw(2) << "|" << setw(6) << A[i].getdoctorId() << setw(2) 
+				     << "|" << setw(13) << A[i].getdate() << setw(2) << "|" << setw(10) << A[i].getTime() << "|" << endl;
+				}
+				cout << "------------------------------------------" << endl;
+				return;
+				break;
+			}
+		}
+	} while (choice != 4);
+	
 }
-void cancelAppointment();
+void cancelAppointment(Appointment A[], int totalCount){
+	int choice;
+	do {
+		cout << "\n=========================================\n";
+        cout << "             Cancel Appointments         \n";
+        cout << "=========================================\n";
+        cout << "1. Cancel Appointment for patient\n";
+        cout << "2. Cancel Appointment for doctor\n";
+        cout << "3. Return to appointments menu\n";
+        cout << "Enter your choice: ";
+        cin >> choice;
+        switch (choice) {
+        	case 1:{
+        		int tempID;
+				cout << "Enter Patient ID: ";
+				cin >> tempID;
+				int patIndex;
+				bool found = false;
+				for (int i = 0; i < totalCount; i++){
+					if (A[i].getpatientId() == tempID){
+						found = true;
+						patIndex = i;
+						break;
+					}
+				}
+				if (found){
+				ofstream DelApp("appointments.txt");
+				for (int i = 0; i < totalCount; i++){
+					if (A[i].getpatientId() !=  tempID){
+						DelApp << A[i].getpatientId() << "#" << A[i].getdoctorId() << "#" << A[i].getdate() << "#" << A[i].getTime() << endl;
+					}
+				}
+				cout << "Appointment cancelled successfully!" << endl;
+				DelApp.close();
+				return;
+				}
+				else if (!found){
+					cout << "No appointments for patient with this ID found!" << endl;
+					return;
+				}
+				break;
+			}
+			case 2:{
+				int tempID;
+				cout << "Enter doctor ID: ";
+				cin >> tempID;
+				bool found = false;
+				for (int i = 0; i < totalCount; i++){
+					if (A[i].getdoctorId() == tempID){
+						found  = true;
+						break;
+					}	
+				}
+				if(found){
+					ofstream DelApp("appointments.txt");
+					for (int i = 0; i < totalCount; i++){
+						if (A[i].getdoctorId() != tempID){
+							DelApp << A[i].getpatientId() << "#" << A[i].getdoctorId() << "#" << A[i].getdate() << "#" << A[i].getTime() << endl;
+						}
+					}
+				cout << "Appointment cancelled successfully!" << endl;
+				DelApp.close();
+				return;
+				}
+				else if (!found) {
+					cout << "No appointments for Doctor with this ID found!" << endl;
+					return;
+				}
+				break;
+			}
+		}
+	} while (choice != 3);
+}
 
 // ------------------------------
 void addTreatment();
@@ -879,7 +1021,9 @@ int main() {
 							break;
 						}
 						case 3:{
-							// cancel appointments function
+							cancelAppointment(myAppointments, totalAppointments);
+							delete[] myAppointments;
+							loadAppointmentFile(myAppointments, totalAppointments);
 							break;
 						}
 					}
