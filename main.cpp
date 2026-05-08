@@ -146,6 +146,51 @@ void cleanFile();
 bool isValidRecord();
 
 // --- Phase 2: Core Data Operations ---
+void loadPatientList(Patient*& PatArray, int& PatientCount){
+	ifstream LoadPat("patients.txt");
+	string dummyline;
+	PatientCount = 0;
+	if (!LoadPat.is_open()){
+		cout << "Error: Could now open patients.txt for reading.\n";
+		return;
+	}
+	while (getline(LoadPat, dummyline)){
+		if (dummyline != ""){
+			PatientCount++;
+		}
+	}
+	LoadPat.close();
+	if (PatientCount == 0){
+		cout << "No Patients found in the file.\n";
+		return;
+	}
+	PatArray = new Patient[PatientCount];
+	LoadPat.open("patients.txt");
+	string line;
+	int index = 0;
+	while (getline(LoadPat, line)){
+		if (line == "") continue;
+		stringstream ss(line);
+		string tempID, patName, tempAge, patGender, patcontact, tempBalance;
+		getline(ss, tempID, '#');
+		getline(ss, patName, '#');
+		getline(ss, patAge, '#');
+		getline(ss, patGender, '#');
+		getline(ss, patcontace, '#');
+		getline(ss, parBalance, '#');
+		int finalID = stoi(tempID);
+		int finalAge = stoi(tempAge);
+		double finalBal = stod(tempBalance);
+		PatArray[index].setpatientId(finalID);
+		PatArray[index].setpatientname(patName);
+		PatArray[index].setpatientAge(finalAge);
+		PatArray[index].setgender(patGender);
+		PatArray[index].setcontact(patcontact);
+		PatArray[index].setbalance(finalBal);
+		index++;
+	}
+	LoadPat.close();
+}
 void addPatient();
 void updatePatient();
 void deletePatient();
@@ -351,6 +396,10 @@ int main() {
     // cleanFile(); 
     
     // 2. Dynamic Memory Allocation logic will go here
+    Patient* thePatients = nullptr;
+    int totalPatients = 0;
+    loadPatientList(thePatients, totalPatients);
+    
     Doctor* myDoctors = nullptr;
     int totalDoctors = 0;
     loadDoctorList(myDoctors, totalDoctors);
