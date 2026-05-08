@@ -22,7 +22,6 @@
 222#Dr. Khalid Mehmood#Plastic Surgery#12
 223#Dr. Tahira Shah#Anesthesiology#11
 224#Dr. Naveed Ahmed#Vascular Surgery#8
-225#Dr. Bushra Fatima#Neonatology#6
 226#Dr. Irfan Baig#Sports Medicine#4
 227#Dr. Saima Khan#Allergy & Immunology#7
 228#Dr. Waqas Ali#Colorectal Surgery#9
@@ -33,4 +32,4 @@
 233#Dr. Kiran Malik#Family Medicine#5
 234#Dr. Ghulam Nabi#Internal Medicine#17
 235#Dr. Uzma Fatima#Clinical Pathology#6
-300#Dr. Faizan Azeez#heart dr#1000
+301#Dr. Faizan Azeez#Brain Surgeon#10

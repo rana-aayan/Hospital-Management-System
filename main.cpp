@@ -27,7 +27,7 @@ class Doctor {
         string specialty;
         int experience;
     public:
-        // Getters and setters go here
+        
         void setdoc_id (int doctorId){
         	doc_id = doctorId;
 		}
@@ -88,6 +88,51 @@ void addPatient();
 void updatePatient();
 void deletePatient();
 void viewPatients();
+                                         
+ //--------------------------------------
+void loadDoctorList(Doctor*& docArray, int& docCount){
+	ifstream LoadDoc("doctors.txt");
+	string dummyLine;
+	docCount = 0;
+	if (!LoadDoc.is_open()) {
+		cout << "Error: Could not open doctors.txt for reading.\n";
+        return;
+	}
+	while (getline(LoadDoc, dummyLine)) {
+        if (dummyLine != "") { 
+            docCount++;
+        }
+    }
+    LoadDoc.close();
+    if (docCount == 0) {
+        cout << "No doctors found in the file.\n";
+        return;
+    }
+	docArray = new Doctor[docCount];
+	LoadDoc.open("doctors.txt"); 
+    string line;
+    int index = 0;
+
+    while (getline(LoadDoc, line)) {
+        if (line == "") continue;
+        stringstream ss(line);
+        string tempID, docName, docSpec, tempExp;
+        getline(ss, tempID, '#');
+        getline(ss, docName, '#');
+        getline(ss, docSpec, '#');
+        getline(ss, tempExp, '#');
+        int finalID = stoi(tempID);
+        int finalExp = stoi(tempExp);
+        docArray[index].setdoc_id(finalID);
+        docArray[index].setname(docName);
+        docArray[index].setspecialty(docSpec);
+        docArray[index].setexperience(finalExp);
+
+        index++;
+    }
+    LoadDoc.close();
+	
+}
 
 void addDoctor(Doctor &D){
 	int DocID; 
@@ -109,9 +154,115 @@ void addDoctor(Doctor &D){
 	D.setexperience(DocExp);
 }
 
-void updateDoctor();
-void deleteDoctor();
-void viewDoctors();	
+void updateDoctor(Doctor D[], int DocCount){
+	int tempID;
+	cout << "Enter Doctor ID: ";
+	cin >> tempID;
+	bool found = false;
+	for (int i = 0; i < DocCount; i++){
+		if (D[i].getdoc_id() == tempID){
+			found = true;
+			cout << "Doctor Found!" << endl;
+			cout << "Name: " << D[i].getname() << endl;
+			cout << "Specialty: " << D[i].getspecialty() << endl;
+			cout << "Experience: " << D[i].getexperience() << " years\n";
+			int choice;
+			do {
+				cout << "\n1. Update ID"
+						"\n2. Update Name"
+						"\n3. Update Specialty"
+						"\n4. Update Experience"
+						"\n5. Go Back\n";
+				cout << "What do you want to update?: ";
+				cin >> choice;
+				switch (choice){
+					case 1:{
+						int tempIDchange;
+						cout << "\nEnter new ID: ";
+						cin >> tempIDchange;
+						D[i].setdoc_id(tempIDchange);
+						break;
+					}
+					case 2:{
+						string tempNameChange;
+						cin.ignore();
+						cout << "\nEnter new name: ";
+						getline(cin, tempNameChange);
+						D[i].setname(tempNameChange);
+						break;
+					}
+					case 3:{
+						string tempSpecialtyChange;
+						cin.ignore();
+						cout << "\nEnter new specialty: ";
+						getline(cin, tempSpecialtyChange);
+						D[i].setspecialty(tempSpecialtyChange);
+						break;
+					}
+					case 4:{
+						int tempExpChange;
+						cout << "\nEnter new experience: ";
+						cin >> tempExpChange;
+						D[i].setexperience(tempExpChange);
+						break;
+					}
+				}	
+			} while (choice != 5);
+		}
+	}
+	if (found){
+		ofstream updateDocs("doctors.txt");
+		for (int i = 0; i < DocCount; i++){
+			updateDocs << D[i].getdoc_id() << "#" << D[i].getname() << "#" << D[i].getspecialty() << "#" << D[i].getexperience() << endl;
+		}
+		cout << "Updated Doctor and file successfully! Returning to Doctor Menu." << endl;
+		updateDocs.close();
+	}
+	else if (!found){
+		cout << "No Doctor with such ID found, returning to Doctors Menu!\n";
+	}
+}
+
+void deleteDoctor(Doctor D[], int& DocCount){
+	int tempID;
+	cout << "Enter Doctor ID: ";
+	cin >> tempID;
+	bool found = false;
+	for (int i = 0; i < DocCount; i++){
+		if (D[i].getdoc_id() == tempID){
+			found = true;
+			cout << "Doctor Found!" << endl;
+			cout << "Name: " << D[i].getname() << endl;
+			cout << "Specialty: " << D[i].getspecialty() << endl;
+			cout << "Experience: " << D[i].getexperience() << " years\n";
+		}
+	}
+	if (found){
+		ofstream deleteDoc("doctors.txt");
+		for (int i = 0; i < DocCount; i++){
+			if (D[i].getdoc_id() != tempID){
+				deleteDoc << D[i].getdoc_id() << "#" << D[i].getname() << "#" << D[i].getspecialty() << "#" << D[i].getexperience() << endl;
+			}
+		}
+		cout << "Deleted Doctor Successfully!" << endl;
+		deleteDoc.close();
+	}
+	else if (!found){
+		cout << "No such doctor ID found, returning to main menu." << endl;
+	}
+}
+
+void viewDoctors(Doctor D[], int DocCount){
+	cout << "\n--------------------------------------------------------------\n";
+	cout << left << setw(5) << "ID" << setw(24) << "Name" << setw(20) << "Speciality" << "Experience";
+	cout << "\n--------------------------------------------------------------\n";
+	for (int i = 0; i < DocCount; i++){
+		cout << left << setw(5) << D[i].getdoc_id() 
+             << setw(24) << D[i].getname() 
+             << setw(20) << D[i].getspecialty() 
+             << D[i].getexperience() << " years" << endl;
+	}
+}	
 
 // --- Phase 3: Intersections ---
 void scheduleAppointment();
@@ -138,8 +289,11 @@ int main() {
     // cleanFile(); 
     
     // 2. Dynamic Memory Allocation logic will go here
+    Doctor* myDoctors = nullptr;
+    int totalDoctors = 0;
+    loadDoctorList(myDoctors, totalDoctors);
     
-    // 3. Login System
+	// 3. Login System
     // ...
 
     // 4. Main Menu Loop
@@ -167,7 +321,6 @@ int main() {
 				break;
 			}
             case 2:{
-            	ifstream InDocFile("doctors.txt");
             	Doctor Docs;
             	int Docnum;
             	int choice;
@@ -187,18 +340,24 @@ int main() {
             				addDoctor(Docs);
             				ofstream AddDocs("doctors.txt", ios::app);
 							AddDocs << Docs.getdoc_id() << "#" << Docs.getname() << "#" << Docs.getspecialty() << "#" << Docs.getexperience() << endl;	 
+							AddDocs.close();
+							delete[] myDoctors; 
+   							loadDoctorList(myDoctors, totalDoctors); 
+    						cout << "\nDoctor added successfully!\n";
 							break;
 						}
 						case 2:{
-							// call update doctor function;
+							updateDoctor(myDoctors, totalDoctors);
 							break;
 						}
 						case 3:{
-							// call Delete doctor function;
+							deleteDoctor(myDoctors, totalDoctors);
+							delete[] myDoctors; 
+   							loadDoctorList(myDoctors, totalDoctors);
 							break;
 						}
 						case 4:{
-							// call view doctor function;
+							viewDoctors(myDoctors, totalDoctors);
 							break;
 						}
 					}
@@ -225,6 +384,7 @@ int main() {
                 break;
         }
     }
+    delete[] myDoctors;
 
     // 5. Memory Cleanup (delete[]) will go here before exit
     
