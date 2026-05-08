@@ -571,8 +571,49 @@ void viewDoctors(Doctor D[], int DocCount){
 }	
 
 // --- Phase 3: Intersections ---
+void loadAppointmentFile(Appointment*& appointmentArray, int& count){
+	ifstream loadAppointments("appointments.txt");
+	string dummyline;
+	count =  0;
+	if (!loadAppointments.is_open()) {
+        cout << "Could not open appointments.txt for reading" << endl;
+        return; 
+    }
+    
+    while (getline(loadAppointments, dummyline)) {
+        if (dummyline != "") {
+            count++;
+        }
+    }
+    loadAppointments.close();
+    
+    if (count == 0) {
+    	cout << "No appointments added in file" << endl;
+        return;
+    }
+    appointmentArray = new Appointment[count];
+    loadAppointments.open("appointments.txt"); 
+    string line;
+    int index = 0;
 
-//void loadAppointmentFile(Appointment*& appointmentArray[], int& count);
+    while (getline(loadAppointments, line)) {
+        if (line == "") continue;
+        stringstream ss(line);
+        string tempPatID, tempDocID, tempDate, tempTime;
+        getline(ss, tempPatID, '#');
+        getline(ss, tempDocID, '#');
+        getline(ss, tempDate, '#');
+        getline(ss, tempTime, '#');
+        int finalPatID = stoi(tempPatID);
+        int finalDocID = stoi(tempDocID);
+        appointmentArray[index].setpatientId(finalPatID);
+        appointmentArray[index].setdoctorId(finalDocID);
+        appointmentArray[index].setdate(tempDate.c_str());
+        appointmentArray[index].setTime(tempTime.c_str());
+        index++;
+    }
+    loadAppointments.close();
+}
 void scheduleAppointment(Patient*& P, int patCount, Doctor* D, int docCount){
 	int PatIDcheck;
 	int PatIndex;
@@ -652,7 +693,17 @@ void scheduleAppointment(Patient*& P, int patCount, Doctor* D, int docCount){
     cout << "\nAppointment scheduled successfully!\n";
 }
 
-void viewAppointments();
+void viewAppointments(Appointment A[], int totalCount){
+	cout << "------------------------------------------" << endl;
+	cout << left << setw(6) << "PatID" << setw(2) << "|" << setw(6) << "DocID" << setw(2) << "|" 
+		 << setw(13)  << "Date" << setw(2) << "|" << setw(10) << "Time" << "|" << endl;
+	cout << "------------------------------------------" << endl;
+	for (int i = 0; i < totalCount; i++){
+		cout << left << setw(6) << A[i].getpatientId() << setw(2) << "|" << setw(6) << A[i].getdoctorId() << setw(2) 
+		<< "|" << setw(13) << A[i].getdate() << setw(2) << "|" << setw(10) << A[i].getTime() << "|" << endl;
+	}
+	cout << "------------------------------------------" << endl;
+}
 void cancelAppointment();
 
 // ------------------------------
@@ -685,6 +736,9 @@ int main() {
     int totalDoctors = 0;
     loadDoctorList(myDoctors, totalDoctors);
     
+    Appointment* myAppointments = nullptr;
+    int totalAppointments = 0;
+    loadAppointmentFile(myAppointments, totalAppointments);
 	// 3. Login System
     // ...
 
@@ -800,8 +854,6 @@ int main() {
             case 3:{
             	Appointment myAppointment;
             	int AppointmentCount;
-            	Doctor D;
-            	Patient P;
             	int choice;
             	do {
             		cout << "\n=========================================\n";
@@ -818,10 +870,12 @@ int main() {
             				scheduleAppointment(thePatients, totalPatients, myDoctors, totalDoctors);
             				delete[] thePatients;
             				loadPatientList(thePatients, totalPatients);
+            				delete[] myAppointments;
+            				loadAppointmentFile(myAppointments, totalAppointments);
 							break;
 						}
 						case 2:{
-							// view appointments function
+							viewAppointments(myAppointments, totalAppointments);
 							break;
 						}
 						case 3:{
@@ -848,10 +902,10 @@ int main() {
                 break;
         }
     }
+    // 5. Memory Cleanup (delete[]) will go here before exit
     delete[] thePatients;
     delete[] myDoctors;
-
-    // 5. Memory Cleanup (delete[]) will go here before exit
-    
+	delete[] myAppointments;
+	
     return 0;
 }
