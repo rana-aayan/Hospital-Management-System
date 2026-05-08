@@ -219,9 +219,148 @@ void addPatient(Patient &P){
 	P.setbalance(bal);
 }
 
-void updatePatient();
-void deletePatient();
-void viewPatients();
+void updatePatient();void updatePatient(Patient P[], int PatCount) {
+    int tempID;
+    cout << "Enter Patient ID: ";
+    cin >> tempID;
+    bool found = false;    
+    for (int i = 0; i < PatCount; i++) {
+        if (P[i].getpatientId() == tempID) {
+            found = true;
+            cout << "\nPatient Found!\n";
+            cout << "Name: " << P[i].getpatientname() << "\n";
+            cout << "Age: " << P[i].getpatientAge() << "\n";
+            cout << "Gender: " << P[i].getgender() << "\n";
+            cout << "Contact: " << P[i].getcontact() << "\n";
+            cout << "Balance: Rs. " << P[i].getbalance() << "\n";            
+            int choice;
+            do {
+                cout << "\n1. Update ID\n"
+                     << "2. Update Name\n"
+                     << "3. Update Age\n"
+                     << "4. Update Gender\n"
+                     << "5. Update Contact\n"
+                     << "6. Update Balance\n"
+                     << "7. Go Back\n";
+                cout << "What do you want to update?: ";
+                cin >> choice;
+                
+                switch (choice) {
+                    case 1: {
+                        int newID;
+                        cout << "\nEnter new ID: ";
+                        cin >> newID;
+                        P[i].setpatientId(newID);
+                        break;
+                    }
+                    case 2: {
+                        string newName;
+                        cin.ignore();
+                        cout << "\nEnter new name: ";
+                        getline(cin, newName);
+                        P[i].setpatientname(newName);
+                        break;
+                    }
+                    case 3: {
+                        int newAge;
+                        cout << "\nEnter new age: ";
+                        cin >> newAge;
+                        P[i].setpatientAge(newAge);
+                        break;
+                    }
+                    case 4: {
+                        string newGender;
+                        cin.ignore();
+                        cout << "\nEnter new gender: ";
+                        getline(cin, newGender);
+                        P[i].setgender(newGender);
+                        break;
+                    }
+                    case 5: {
+                        string newContact;
+                        cin.ignore();
+                        cout << "\nEnter new contact: ";
+                        getline(cin, newContact);
+                        P[i].setcontact(newContact);
+                        break;
+                    }
+                    case 6: {
+                        double newBal;
+                        cout << "\nEnter new balance: ";
+                        cin >> newBal;
+                        P[i].setbalance(newBal);
+                        break;
+                    }
+                }
+            } while (choice != 7);
+            break; 
+        }
+    }
+    
+    if (found) {
+        ofstream updatePats("patients.txt");
+        for (int i = 0; i < PatCount; i++) {
+            updatePats << P[i].getpatientId() << "#" 
+                       << P[i].getpatientname() << "#" 
+                       << P[i].getpatientAge() << "#" 
+                       << P[i].getgender() << "#" 
+                       << P[i].getcontact() << "#" 
+                       << P[i].getbalance() << "\n";
+        }
+        cout << "Updated Patient and file successfully! Returning to Patient Menu.\n";
+        updatePats.close();
+    } else {
+        cout << "No Patient with such ID found, returning to Patient Menu!\n";
+    }
+}
+
+void deletePatient(Patient P[], int& PatCount) {
+    int tempID;
+    cout << "Enter Patient ID to delete: ";
+    cin >> tempID;
+    bool found = false;    
+    for (int i = 0; i < PatCount; i++) {
+        if (P[i].getpatientId() == tempID) {
+            found = true;
+            cout << "\nPatient Found: " << P[i].getpatientname() << "\n";
+            break;
+        }
+    }   
+    if (found) {
+        ofstream deletePat("patients.txt");
+        for (int i = 0; i < PatCount; i++) {
+            if (P[i].getpatientId() != tempID) {
+                deletePat << P[i].getpatientId() << "#" 
+                          << P[i].getpatientname() << "#" 
+                          << P[i].getpatientAge() << "#" 
+                          << P[i].getgender() << "#" 
+                          << P[i].getcontact() << "#" 
+                          << P[i].getbalance() << "\n";
+            }
+        }
+        cout << "Deleted Patient Successfully!\n";
+        deletePat.close();
+    } else {
+        cout << "No such patient ID found, returning to menu.\n";
+    }
+}
+
+void viewPatients(Patient P[], int PatCount) {
+    cout << "\n--------------------------------------------------------------------------------------\n";
+    cout << left << setw(8) << "ID" << setw(20) << "Name" << setw(6) << "Age" 
+         << setw(10) << "Gender" << setw(20) << "Contact" << "Balance";
+    cout << "\n--------------------------------------------------------------------------------------\n";
+    
+    for (int i = 0; i < PatCount; i++) {
+        cout << left << setw(8) << P[i].getpatientId() 
+             << setw(20) << P[i].getpatientname() 
+             << setw(6) << P[i].getpatientAge() 
+             << setw(10) << P[i].getgender() 
+             << setw(20) << P[i].getcontact() 
+             << "Rs. " << P[i].getbalance() << "\n";
+    }
+    cout << "--------------------------------------------------------------------------------------\n";
+}
                                          
  //--------------------------------------
 void loadDoctorList(Doctor*& docArray, int& docCount){
@@ -454,48 +593,51 @@ int main() {
         cin >> choice;
         
         switch(choice) {
-            case 1:{
-            	Patient Pat;
-            	int PatNum;
-            	int choice;
-            	do {
-            		cout << "\n=========================================\n";
-            		cout << "             Patient Management           \n";
-            		cout << "=========================================\n";
-            		cout << "1. Add Patient\n";
-            		cout << "2. Update Patient\n";
-            		cout << "3. Delete Patient\n";
-            		cout << "4. View Patient\n";
-            		cout << "5. Back to Main Menu\n";
-            		cout << "Enter your choice: ";
-            		cin >> choice;
-            		switch (choice) {
-            			case 1:{
-            				addPatient(Pat);
-            				ofstream AddPat("patients.txt", ios::app);
-            				AddPat << Pat.getpatientId() << "#" << Pat.getpatientname() << "#" << Pat.getpatientAge() << "#" << Pat.getgender() 
-							<< "#" << Pat.getcontact() << "#" <<  Pat.getbalance() << endl;
-            				delete[] thePatients;
-            				loadPatientList(thePatients, totalPatients);
-            				cout << "Added patient successfully, returning to main menu." << endl;
-							break;
-						}
-						case 2:{
-							// update patient function
-							break;
-						}
-						case 3:{
-							// delete patient function
-							break;
-						}
-						case 4:{
-							// view patient function
-							break;
-						}
-            		}
+            case 1: {
+           		Patient Pat;
+           		int choice;
+           		do {
+                	cout << "\n=========================================\n";
+          	    	cout << "             Patient Management            \n";
+                	cout << "=========================================\n";
+                	cout << "1. Add Patient\n";
+                	cout << "2. Update Patient\n";
+                	cout << "3. Delete Patient\n";
+                	cout << "4. View Patients\n";
+                	cout << "5. Back to Main Menu\n";
+                	cout << "Enter your choice: ";
+                	cin >> choice;
+                	switch (choice) {
+                    	case 1: {
+                        	addPatient(Pat);
+                        	ofstream AddPat("patients.txt", ios::app);
+                        	AddPat << Pat.getpatientId() << "#" << Pat.getpatientname() << "#" 
+                            	   << Pat.getpatientAge() << "#" << Pat.getgender() << "#" 
+                            	   << Pat.getcontact() << "#" << Pat.getbalance() << "\n";
+                        	AddPat.close();
+                        	delete[] thePatients;
+                        	loadPatientList(thePatients, totalPatients);
+                        	cout << "\nPatient added successfully!\n";
+                        	break;
+                    	}
+                    	case 2: {
+                        	updatePatient(thePatients, totalPatients);
+                        	break;
+                    	}	
+                    	case 3: {
+                        	deletePatient(thePatients, totalPatients);
+                        	delete[] thePatients; 
+                        	loadPatientList(thePatients, totalPatients);
+                        	break;
+                    	}
+                    	case 4: {
+                        	viewPatients(thePatients, totalPatients);
+                        	break;
+                    	}
+                	}
             	} while (choice != 5);
-				break;
-			}
+            	break;
+        	}
             case 2:{
             	Doctor Docs;
             	int Docnum;
