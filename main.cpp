@@ -1,4 +1,5 @@
 #include <iostream>
+#include <cstring>
 #include <string>
 #include <fstream>
 #include <sstream>
@@ -124,7 +125,38 @@ class Appointment {
         char date[11];
         char time[10];
     public:
-        // Getters and setters go here
+        Appointment(){
+        	patientId = 0;
+        	doctorId = 0;
+        	strncpy(date, "0000-00-00", sizeof(date));
+            strncpy(time, "00:00 AM", sizeof(time));
+		}
+		void setpatientId(int pId) {
+            patientId = pId;
+        }
+        void  setdoctorId(int dId){
+        	doctorId = dId;
+		}
+        void setdate(const char* newDate) {
+            strncpy(date, newDate, sizeof(date) - 1);
+            date[sizeof(date) - 1] = '\0'; 
+        }
+        void setTime(const char* newTime) {
+        	strncpy(time, newTime, sizeof(time)  - 1);
+        	time[sizeof(time) - 1] =  '\0';
+		}
+		int getpatientId(){
+			return patientId;
+		}
+		int getdoctorId(){
+			return doctorId;
+		}
+		const char* getdate(){
+			return date;
+		}
+		const char* getTime(){
+			return time;
+		}
 };
 
 class Treatment {
@@ -535,12 +567,19 @@ void viewDoctors(Doctor D[], int DocCount){
              << setw(20) << D[i].getspecialty() 
              << D[i].getexperience() << " years" << endl;
 	}
+	cout << "--------------------------------------------------------------\n";
 }	
 
 // --- Phase 3: Intersections ---
-void scheduleAppointment();
+
+void loadAppointmentFile(Appointment*& appointmentArray[], int& count){
+	
+}
+void scheduleAppointment(Patient*& P, int patCount, Doctor* D, int docCount);
 void viewAppointments();
 void cancelAppointment();
+
+// ------------------------------
 void addTreatment();
 void viewTreatments();
 void updatePayment();
@@ -683,7 +722,34 @@ int main() {
 				break;
 			}
             case 3:{
+            	Appointment myAppointment;
+            	int AppointmentCount;
             	// Call Apointment Menu
+            	int choice;
+            	do {
+            		cout << "\n=========================================\n";
+            		cout << "           Appointments Management       \n";
+            		cout << "=========================================\n";
+            		cout << "1. Schedule Appointments\n";
+            		cout << "2. View Appointments\n";
+            		cout << "3. Cancel Appointment\n";
+            		cout << "Enter your choice: ";
+            		cin >> choice;
+            		switch (choice) {
+            			case 1:{
+            				// schedule appointments function
+							break;
+						}
+						case 2:{
+							// view appointments function
+							break;
+						}
+						case 3:{
+							// cancel appointments function
+							break;
+						}
+					}
+				} while (choice != 4);
 				break;
 			}
 			case 4:{
