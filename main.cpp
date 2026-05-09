@@ -1074,7 +1074,7 @@ void updatePayment(Treatment T[], int TreatCount, Patient P[], int PatCount) {
 					if (T[i].getpatId() == tempID && T[i].getpaid() == 0) {
 						foundUnpaid = true;
 						index = i;
-						break; 
+						break;
 					}
 				}
 
@@ -1094,8 +1094,7 @@ void updatePayment(Treatment T[], int TreatCount, Patient P[], int PatCount) {
 							cout << "Treatment Cost: Rs. " << T[index].getcost() << "\n";
 							cout << "Available Balance: Rs. " << P[patIndex].getbalance() << "\n";
 							cout << "Returning to menu. Please update patient balance first.\n";
-						} 
-						else {
+						} else {
 							double newBal = P[patIndex].getbalance() - T[index].getcost(); // Semicolon fixed
 							P[patIndex].setbalance(newBal);
 							T[index].setpaid(1);
@@ -1139,79 +1138,236 @@ void updatePayment(Treatment T[], int TreatCount, Patient P[], int PatCount) {
 	} while (choice != 3);
 }
 void generateBill(Treatment T[], int TreatCount, Patient P[], int PatCount) {
-    int tempID;
-    cout << "\n=========================================\n";
-    cout << "             Generate Invoice            \n";
-    cout << "=========================================\n";
-    cout << "Enter Patient ID: ";
-    cin >> tempID;
-    int patIndex = -1;
-    bool patFound = false;
-    for (int i = 0; i < PatCount; i++) {
-        if (P[i].getpatientId() == tempID) {
-            patIndex = i;
-            patFound = true;
-            break;
-        }
-    }
-    if (!patFound) {
-        cout << "Error: Patient ID not found in the system.\n";
-        return;
-    }
-    double totalBilled = 0.0;
-    double totalOutstanding = 0.0;
-    bool hasTreatments = false;
-    cout << "\n\n**************************************************************\n";
-    cout << "                     HOSPITAL INVOICE                         \n";
-    cout << "**************************************************************\n";
-    cout << "Patient Name: " << P[patIndex].getpatientname() << "\n";
-    cout << "Patient ID:   " << P[patIndex].getpatientId() << "\n";
-    cout << "Contact:      " << P[patIndex].getcontact() << "\n";
-    cout << "--------------------------------------------------------------\n";
-    cout << left << setw(30) << "Treatment Description" << setw(15) << "Amount" << "Status" << "\n";
-    cout << "--------------------------------------------------------------\n";
-    for (int i = 0; i < TreatCount; i++) {
-        if (T[i].getpatId() == tempID) {
-            hasTreatments = true;
-            totalBilled += T[i].getcost();
-            string statusStr;
-            if (T[i].getpaid() == 1) {
-                statusStr = "Paid";
-            } else {
-                statusStr = "Unpaid";
-                totalOutstanding += T[i].getcost(); 
-            }
-            cout << left << setw(30) << T[i].getdescription() 
-                 << "Rs. " << setw(11) << T[i].getcost() 
-                 << statusStr << "\n";
-        }
-    }
-    if (!hasTreatments) {
-        cout << "No treatments on record for this patient.\n";
-    } 
-    cout << "--------------------------------------------------------------\n";
-    cout << right << setw(40) << "Total Billed: Rs. " << totalBilled << "\n";
-    cout << right << setw(40) << "Total Outstanding (Due): Rs. " << totalOutstanding << "\n";
-    cout << right << setw(40) << "Patient Wallet Balance: Rs. " << P[patIndex].getbalance() << "\n";
-    cout << "**************************************************************\n\n";
+	int tempID;
+	cout << "\n=========================================\n";
+	cout << "             Generate Invoice            \n";
+	cout << "=========================================\n";
+	cout << "Enter Patient ID: ";
+	cin >> tempID;
+	int patIndex = -1;
+	bool patFound = false;
+	for (int i = 0; i < PatCount; i++) {
+		if (P[i].getpatientId() == tempID) {
+			patIndex = i;
+			patFound = true;
+			break;
+		}
+	}
+	if (!patFound) {
+		cout << "Error: Patient ID not found in the system.\n";
+		return;
+	}
+	double totalBilled = 0.0;
+	double totalOutstanding = 0.0;
+	bool hasTreatments = false;
+	cout << "\n\n**************************************************************\n";
+	cout << "                     HOSPITAL INVOICE                         \n";
+	cout << "**************************************************************\n";
+	cout << "Patient Name: " << P[patIndex].getpatientname() << "\n";
+	cout << "Patient ID:   " << P[patIndex].getpatientId() << "\n";
+	cout << "Contact:      " << P[patIndex].getcontact() << "\n";
+	cout << "--------------------------------------------------------------\n";
+	cout << left << setw(30) << "Treatment Description" << setw(15) << "Amount" << "Status" << "\n";
+	cout << "--------------------------------------------------------------\n";
+	for (int i = 0; i < TreatCount; i++) {
+		if (T[i].getpatId() == tempID) {
+			hasTreatments = true;
+			totalBilled += T[i].getcost();
+			string statusStr;
+			if (T[i].getpaid() == 1) {
+				statusStr = "Paid";
+			} else {
+				statusStr = "Unpaid";
+				totalOutstanding += T[i].getcost();
+			}
+			cout << left << setw(30) << T[i].getdescription()
+			     << "Rs. " << setw(11) << T[i].getcost()
+			     << statusStr << "\n";
+		}
+	}
+	if (!hasTreatments) {
+		cout << "No treatments on record for this patient.\n";
+	}
+	cout << "--------------------------------------------------------------\n";
+	cout << right << setw(40) << "Total Billed: Rs. " << totalBilled << "\n";
+	cout << right << setw(40) << "Total Outstanding (Due): Rs. " << totalOutstanding << "\n";
+	cout << right << setw(40) << "Patient Wallet Balance: Rs. " << P[patIndex].getbalance() << "\n";
+	cout << "**************************************************************\n\n";
 
-    // Optional: Write this to a text file for extra credit!
-    /*
-    string filename = "Invoice_" + to_string(tempID) + ".txt";
-    ofstream outBill(filename);
-    outBill << "HOSPITAL INVOICE\n";
-    // ... write the same things to the file ...
-    outBill.close();
-    cout << "A digital copy of this invoice has been saved as " << filename << ".\n";
-    */
+	// Optional: Write this to a text file for extra credit!
+	/*
+	string filename = "Invoice_" + to_string(tempID) + ".txt";
+	ofstream outBill(filename);
+	outBill << "HOSPITAL INVOICE\n";
+	// ... write the same things to the file ...
+	outBill.close();
+	cout << "A digital copy of this invoice has been saved as " << filename << ".\n";
+	*/
 }
 
 // --- Phase 4: Search & Polish ---
-void searchPatientsBydoc_ID();
-void searchDoctorBySpecialty();
-void viewTreatmentsByDoctor();
-void sortDoctorsByExperience();
-void removeDuplicatePatients();
+void searchPatientsBydoc_ID(Appointment A[], int ApptCount, Patient P[], int PatCount) {
+	int searchDocID;
+	cout << "\nEnter Doctor ID to view their patients: ";
+	cin >> searchDocID;
+	bool found = false;
+	int printedIDs[100];
+	int printCount = 0;
+	cout << "\n--------------------------------------------------------------\n";
+	cout << left << setw(10) << "Pat ID" << setw(20) << "Patient Name" << setw(15) << "Contact\n";
+	cout << "--------------------------------------------------------------\n";
+	for (int i = 0; i < ApptCount; i++) {
+		if (A[i].getdoctorId() == searchDocID) {
+			int foundPatID = A[i].getpatientId();
+			bool alreadyPrinted = false;
+			for (int k = 0; k < printCount; k++) {
+				if (printedIDs[k] == foundPatID) {
+					alreadyPrinted = true;
+					break;
+				}
+			}
+			if (!alreadyPrinted) {
+				printedIDs[printCount] = foundPatID;
+				printCount++;
+
+				for (int j = 0; j < PatCount; j++) {
+					if (P[j].getpatientId() == foundPatID) {
+						found = true;
+						cout << left << setw(10) << P[j].getpatientId()
+						     << setw(20) << P[j].getpatientname()
+						     << setw(15) << P[j].getcontact() << "\n";
+						break;
+					}
+				}
+			}
+		}
+	}
+	cout << "--------------------------------------------------------------\n";
+	if (!found) {
+		cout << "No patients found for Doctor ID: " << searchDocID << "\n";
+	}
+}
+
+void searchDoctorBySpecialty(Doctor D[], int DocCount) {
+	string searchSpec;
+	cout << "\nEnter specialty to search for (e.g., Cardiologist): ";
+	cin.ignore();
+	getline(cin, searchSpec);
+	bool found = false;
+
+	cout << "\n--------------------------------------------------------------\n";
+	cout << left << setw(5) << "ID" << setw(24) << "Name" << setw(20) << "Specialty" << "Experience";
+	cout << "\n--------------------------------------------------------------\n";
+
+	for (int i = 0; i < DocCount; i++) {
+		if (D[i].getspecialty() == searchSpec) {
+			found = true;
+			cout << left << setw(5) << D[i].getdoc_id()
+			     << setw(24) << D[i].getname()
+			     << setw(20) << D[i].getspecialty()
+			     << D[i].getexperience() << " years\n";
+		}
+	}
+	cout << "--------------------------------------------------------------\n";
+	if (!found) {
+		cout << "No doctors found with the specialty: " << searchSpec << "\n";
+	}
+}
+
+void viewTreatmentsByDoctor(Appointment A[], int ApptCount, Treatment T[], int TreatCount) {
+	int searchDocID;
+	cout << "\nEnter Doctor ID to view their patients' treatments: ";
+	cin >> searchDocID;
+	bool found = false;
+	int checkedIDs[100];
+	int checkCount = 0;
+
+	cout << "\n------------------------------------------------------------------\n";
+	cout << left << "| " << setw(8) << "Pat ID"
+	     << "| " << setw(28) << "Description"
+	     << "| " << setw(10) << "Cost"
+	     << "| " << setw(8) << "Status" << " |\n";
+	cout << "------------------------------------------------------------------\n";
+	for (int i = 0; i < ApptCount; i++) {
+		if (A[i].getdoctorId() == searchDocID) {
+			int targetPatID = A[i].getpatientId();
+			bool alreadyChecked = false;
+			for (int k = 0; k < checkCount; k++) {
+				if (checkedIDs[k] == targetPatID) alreadyChecked = true;
+			}
+			if (!alreadyChecked) {
+				checkedIDs[checkCount] = targetPatID;
+				checkCount++;
+				for (int j = 0; j < TreatCount; j++) {
+					if (T[j].getpatId() == targetPatID) {
+						found = true;
+						cout << left << "| " << setw(8) << T[j].getpatId()
+						     << "| " << setw(28) << T[j].getdescription()
+						     << "| Rs." << setw(7) << T[j].getcost()
+						     << "| " << setw(8) << checkStatus(T[j]) << " |\n";
+					}
+				}
+			}
+		}
+	}
+	cout << "------------------------------------------------------------------\n";
+	if (!found) {
+		cout << "No treatments found linked to Doctor ID: " << searchDocID << "\n";
+	}
+}
+
+void sortDoctorsByExperience(Doctor D[], int DocCount) {
+	if (DocCount == 0) {
+		cout << "No doctors to sort.\n";
+		return;
+	}
+	for (int i = 0; i < DocCount - 1; i++) {
+		for (int j = 0; j < DocCount - i - 1; j++) {
+			if (D[j].getexperience() < D[j+1].getexperience()) {
+				Doctor temp = D[j];
+				D[j] = D[j+1];
+				D[j+1] = temp;
+			}
+		}
+	}
+	cout << "\nDoctors successfully sorted by experience (Highest to Lowest)!\n";
+	viewDoctors(D, DocCount);
+}
+
+void removeDuplicatePatients(Patient*& P, int& PatCount) {
+	bool duplicatesFound = false;
+	for (int i = 0; i < PatCount; i++) {
+		for (int j = i + 1; j < PatCount; ) {
+
+			if (P[i].getpatientId() == P[j].getpatientId()) {
+				duplicatesFound = true;
+				cout << "Removed duplicate record for Patient ID: " << P[i].getpatientId() << "\n";
+				for (int k = j; k < PatCount - 1; k++) {
+					P[k] = P[k + 1];
+				}
+				PatCount--;
+			} else {
+				j++;
+			}
+		}
+	}
+
+	if (duplicatesFound) {
+		ofstream updatePats("patients.txt");
+		for (int i = 0; i < PatCount; i++) {
+			updatePats << P[i].getpatientId() << "#"
+			           << P[i].getpatientname() << "#"
+			           << P[i].getpatientAge() << "#"
+			           << P[i].getgender() << "#"
+			           << P[i].getcontact() << "#"
+			           << P[i].getbalance() << "\n";
+		}
+		updatePats.close();
+		cout << "\nDatabase successfully cleaned of duplicates!\n";
+	} else {
+		cout << "\nDatabase is clean. No duplicate Patient IDs found.\n";
+	}
+}
 
 // ==========================================
 // MAIN FUNCTION (The App Loop)
@@ -1422,6 +1578,8 @@ int main() {
 							updatePayment(myTreatments, totalTreatments, thePatients, totalPatients);
 							delete[] myTreatments;
 							loadTreatmentFile(myTreatments, totalTreatments);
+							delete[] thePatients;
+							loadPatientList(thePatients, totalPatients);
 							break;
 						}
 						case 4: {
@@ -1433,7 +1591,43 @@ int main() {
 				break;
 			}
 			case 5: {
-				// Call Search /  Reports Menu
+				int reportChoice;
+				do {
+					cout << "\n=========================================\n";
+					cout << "            Search & Reports             \n";
+					cout << "=========================================\n";
+					cout << "1. Search Doctors by Specialty\n";
+					cout << "2. Sort Doctors by Experience\n";
+					cout << "3. Search Patients by Doctor ID\n";
+					cout << "4. View Treatments by Doctor ID\n";
+					cout << "5. System Cleanup: Remove Duplicate Patients\n";
+					cout << "6. Return to Main Menu\n";
+					cout << "Enter your choice: ";
+					cin >> reportChoice;
+
+					switch (reportChoice) {
+						case 1:
+							searchDoctorBySpecialty(myDoctors, totalDoctors);
+							break;
+						case 2:
+							sortDoctorsByExperience(myDoctors, totalDoctors);
+							break;
+						case 3:
+							searchPatientsBydoc_ID(myAppointments, totalAppointments, thePatients, totalPatients);
+							break;
+						case 4:
+							viewTreatmentsByDoctor(myAppointments, totalAppointments, myTreatments, totalTreatments);
+							break;
+						case 5:
+							removeDuplicatePatients(thePatients, totalPatients);
+							break;
+						case 6:
+							cout << "Returning to Main Menu...\n";
+							break;
+						default:
+							cout << "Invalid choice. Please try again.\n";
+					}
+				} while (reportChoice != 6);
 				break;
 			}
 			case 6:
