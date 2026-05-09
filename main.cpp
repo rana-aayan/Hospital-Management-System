@@ -166,7 +166,36 @@ class Treatment {
         double cost;
         bool paid;
     public:
-        // Getters and setters go here
+        Treatment(){
+        	patientId = 0;
+        	description = "None";
+        	cost = 0.0;
+        	paid = false;
+		}
+		void setpatId(int pId){
+			patientId = pId;
+		}
+		void setdescription (string d){
+			description = d;
+		}
+		void setcost (double c){
+			cost = c;
+		}
+		void setpaid(bool p){
+			paid = p;
+		}
+		int getpatId(){
+			return patientId;
+		}
+		string getdescription(){
+			return description;
+		}
+		double getcost(){
+			return cost;
+		}
+		bool getpaid(){
+			return paid;
+		}
 };
 
 // ==========================================
@@ -1031,7 +1060,36 @@ int main() {
 				break;
 			}
 			case 4:{
-				//  Call Treatments & Billing Menu
+				int choice;
+				do {
+					cout << "\n=========================================\n";
+					cout << "          Treatments and billings        \n";
+					cout << "=========================================\n";
+					cout << "1. Add treatment record\n";
+					cout << "2. View Treatments\n";
+					cout << "3. Update payment status\n";
+					cout << "4. Generate bill\n";
+					cout << "Enter your choice: ";
+					cin >> choice;
+					switch (choice){
+						case 1:{
+							
+							break;
+						}
+						case 2:{
+							
+							break;
+						}
+						case 3:{
+							
+							break;
+						}
+						case 4:{
+							
+							break;
+						}
+					}
+				}
 				break;
 			}
 			case 5:{
