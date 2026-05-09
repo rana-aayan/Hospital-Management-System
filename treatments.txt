@@ -48,7 +48,7 @@
 148#Joint Replacement#65000#false
 149#Kidney Function Test#3500#true
 150#MRI Spine#25000#false
-151#Cardiac Stress Test#8000#false
+151#Cardiac Stress Test#8000#true
 152#Hearing Test#2000#true
 153#Brain Tumor Surgery#90000#false
 154#Immunization#1000#true
