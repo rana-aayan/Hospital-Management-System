@@ -217,6 +217,129 @@ void setColor(int colorCode) {
     SetConsoleTextAttribute(hConsole, colorCode);
 }
 
+string getHiddenPassword() {
+    string password = "";
+    char ch;
+    while ((ch = _getch()) != 13) {
+        if (ch == 8) { 
+            if (password.length() > 0) {
+                cout << "\b \b"; 
+                password.pop_back(); 
+            }
+        } else {
+            password += ch;
+            cout << '*';  
+        }
+    }
+    cout << "\n";
+    return password;
+}
+
+int getLockoutChoice() {
+    int choice = 1;
+    int key = 0;
+    string options[2] = {"Try Again", "Exit System"};
+    
+    while (true) {
+        system("cls");
+//        cout << "\n\n";
+        setColor(12); 
+        cout << "\n\n\n\n\n\n\n\t\t\t\t+=========================================+\n";
+        cout << "\t\t\t\t|    SYSTEM LOCKED: MAX ATTEMPTS REACHED  |\n";
+        cout << "\t\t\t\t+=========================================+\n\n";
+        setColor(7);
+        
+        for (int i = 0; i < 2; i++) {
+            if (i + 1 == choice) {
+                setColor(10); 
+                cout << "\t\t\t\t      ==> [ " << left << setw(13) << options[i] << " ] <== \n";
+                setColor(7);
+            } else {
+                cout << "\t\t\t\t          " << left << setw(13) << options[i] << "\n";
+            }
+        }
+        key = _getch();
+        if (key == 224) { 
+            key = _getch(); 
+            if (key == 72 && choice > 1) { choice--; }
+            if (key == 80 && choice < 2) { choice++; }
+        } else if (key == 13) { 
+            return choice; 
+        }
+    }
+}
+void displayExitScreen() {
+    system("cls"); 
+    
+    setColor(11); 
+    cout << "\n\n\n\n\n\n\n\t\t\t\t+=========================================+\n";
+    cout << "\t\t\t\t|        SYSTEM SHUTDOWN INITIATED        |\n";
+    cout << "\t\t\t\t+=========================================+\n\n";
+    
+    setColor(14); 
+    cout << "\t\t\t\t           Saving files... \n";
+    Sleep(700);
+    
+    cout << "\t\t\t\t           Freeing memory...   \n";
+    Sleep(700); 
+    setColor(10); 
+    cout << "\n\t\t\t\t       System safely terminated. \n";
+    cout << "\t\t\t\t               Goodbye!          \n\n\n\n";
+    
+    setColor(7); 
+    Sleep(1200); 
+}
+
+bool systemLogin() {
+    string correctUser = "admin";
+    string correctPass = "admin123";
+    
+    string inputUser;
+    string inputPass;
+    int attempts = 0;
+    const int MAX_ATTEMPTS = 3;
+    
+    while (true) { 
+        while (attempts < MAX_ATTEMPTS) {
+            system("cls");
+//            cout << "\n\n";
+            setColor(11); // Cyan Header
+            cout << "\n\n\n\n\n\n\n\t\t\t\t+=========================================+\n";
+            cout << "\t\t\t\t|          SECURE SYSTEM LOGIN            |\n";
+            cout << "\t\t\t\t+=========================================+\n\n";
+            setColor(7);
+            if (attempts > 0) {
+                setColor(14); // Yellow warning
+                cout << "\t\t\t\tWarning: Invalid Credentials.\n";
+                cout << "\t\t\t\tAttempts remaining: " << (MAX_ATTEMPTS - attempts) << "\n\n";
+                setColor(7);
+            }
+            
+            cout << "\t\t\t\tUsername: ";
+            cin >> inputUser;
+            
+            cout << "\t\t\t\tPassword: ";
+            inputPass = getHiddenPassword(); 
+            if (inputUser == correctUser && inputPass == correctPass) {
+                setColor(10);
+                cout << "\n \t\t\t\tAccess Granted. Initializing System...\n";
+                setColor(7);
+                Sleep(1500); 
+                return true; 
+            } else {
+                attempts++;
+            }
+        }
+        int lockoutAction = getLockoutChoice();
+        
+        if (lockoutAction == 1) {
+            attempts = 0; 
+        } else {
+            return false; 
+        }
+    }
+}
+
 int getMainMenuChoice() {
     int choice = 1; 
     int key = 0;
@@ -248,7 +371,7 @@ int getMainMenuChoice() {
                 cout << "\t\t\t\t          " << options[i] << "\n";
             }
         }
-        cout << "\n\t\t\t\t   (Use UP/DOWN arrows to navigate and ENTER to select)\n";
+        cout << "\n\t\t\t    (Use UP/DOWN arrows to navigate and ENTER to select)\n";
         key = _getch();
         
         if (key == 224) { 
@@ -260,7 +383,6 @@ int getMainMenuChoice() {
                 choice++; 
             }
         } else if (key == 13) { 
-           
             return choice; 
         }
     }
@@ -272,7 +394,9 @@ void loadPatientList(Patient*& PatArray, int& PatientCount) {
 	string dummyline;
 	PatientCount = 0;
 	if (!LoadPat.is_open()) {
+		setColor(12);
 		cout << "Error: Could now open patients.txt for reading.\n";
+		setColor(7);
 		return;
 	}
 	while (getline(LoadPat, dummyline)) {
@@ -282,7 +406,9 @@ void loadPatientList(Patient*& PatArray, int& PatientCount) {
 	}
 	LoadPat.close();
 	if (PatientCount == 0) {
+		setColor(12);
 		cout << "No Patients found in the file.\n";
+		setColor(7);
 		return;
 	}
 	PatArray = new Patient[PatientCount];
@@ -340,7 +466,6 @@ void addPatient(Patient &P) {
 	P.setbalance(bal);
 }
 
-void updatePatient();
 void updatePatient(Patient P[], int PatCount) {
 	int tempID;
 	cout << "Enter Patient ID: ";
@@ -613,7 +738,11 @@ void updateDoctor(Doctor D[], int DocCount) {
 		cout << "Updated Doctor and file successfully! Returning to Doctor Menu." << endl;
 		updateDocs.close();
 	} else if (!found) {
-		cout << "No Doctor with such ID found, returning to Doctors Menu!\n";
+		setColor(12);
+		cout << "No Doctor with such ID found, returning to Doctors Menu...\n";
+		Sleep(1500);
+		system("cls");
+		setColor(7);
 	}
 }
 
@@ -1438,7 +1567,13 @@ int main() {
 	// cleanFile();
 	
 	SetConsoleOutputCP(CP_UTF8);
-	// 2. Dynamic Memory Allocation logic will go here
+	
+	bool accessGranted = systemLogin();
+    if (!accessGranted) {
+        system("cls");
+        cout << "\n\n          System Terminated. Goodbye.\n\n";
+        return 0; 
+    }
 	Patient* thePatients = nullptr;
 	int totalPatients = 0;
 	loadPatientList(thePatients, totalPatients);
@@ -1454,20 +1589,11 @@ int main() {
 	Treatment* myTreatments = nullptr;
 	int totalTreatments = 0;
 	loadTreatmentFile(myTreatments, totalTreatments);
-	// 3. Login System
-	// ...
 
-	// 4. Main Menu Loop
-// 4. Main Menu Loop
     bool isRunning = true;
     while (isRunning) {
-        
-        // Call your shiny new UI function! It will trap the user here
-        // until they press Enter, then it returns their choice.
         int choice = getMainMenuChoice();
-        system("cls"); // Clear the screen before entering the sub-menu
-
-
+        system("cls"); 
 		switch(choice) {
 			case 1: {
 				Patient Pat;
@@ -1691,11 +1817,10 @@ int main() {
 				break;
 		}
 	}
-	// 5. Memory Cleanup (delete[]) will go here before exit
 	delete[] thePatients;
 	delete[] myDoctors;
 	delete[] myAppointments;
 	delete[] myTreatments;
-
+	displayExitScreen();
 	return 0;
 }
