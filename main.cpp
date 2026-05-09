@@ -206,6 +206,66 @@ class Treatment {
 void cleanFile();
 bool isValidRecord();
 
+void setColor(int colorCode) {
+    // Standard Codes: 
+    // 7  = Default White
+    // 10 = Light Green (Success)
+    // 11 = Light Cyan (Headers/Borders)
+    // 12 = Light Red (Errors/Cancellations)
+    // 14 = Yellow (Prompts/Warnings)
+    HANDLE hConsole = GetStdHandle(STD_OUTPUT_HANDLE);
+    SetConsoleTextAttribute(hConsole, colorCode);
+}
+
+int getMainMenuChoice() {
+    int choice = 1; 
+    int key = 0;
+    
+    string options[6] = {
+        "Patient Management",
+        "Doctor Management",
+        "Appointments Management",
+        "Treatments & Billing",
+        "Search & Reports",
+        "Exit System"
+    };
+    
+    while (true) {
+        system("cls"); 
+        
+        setColor(11); // Cyan for the header
+        cout << "\n\n\n\n\n\n\n\t\t\t\t+=========================================+\n";
+        cout << "\t\t\t\t|       HOSPITAL MANAGEMENT SYSTEM        |\n";
+        cout << "\t\t\t\t+=========================================+\n\n";
+        setColor(7); // Back to white
+        
+        for (int i = 0; i < 6; i++) {
+            if (i + 1 == choice) {
+                setColor(10); 
+                cout << "\t\t\t\t      ==> [ " << options[i] << " ] <== \n";
+                setColor(7);
+            } else {
+                cout << "\t\t\t\t          " << options[i] << "\n";
+            }
+        }
+        cout << "\n\t\t\t\t   (Use UP/DOWN arrows to navigate and ENTER to select)\n";
+        key = _getch();
+        
+        if (key == 224) { 
+            key = _getch(); 
+            if (key == 72 && choice > 1) { 
+                choice--; 
+            }
+            if (key == 80 && choice < 6) { 
+                choice++; 
+            }
+        } else if (key == 13) { 
+           
+            return choice; 
+        }
+    }
+}
+
 // --- Phase 2: Core Data Operations ---
 void loadPatientList(Patient*& PatArray, int& PatientCount) {
 	ifstream LoadPat("patients.txt");
@@ -1376,7 +1436,8 @@ void removeDuplicatePatients(Patient*& P, int& PatCount) {
 int main() {
 	// 1. Run the Architect's Engine first (Requirement)
 	// cleanFile();
-
+	
+	SetConsoleOutputCP(CP_UTF8);
 	// 2. Dynamic Memory Allocation logic will go here
 	Patient* thePatients = nullptr;
 	int totalPatients = 0;
@@ -1397,23 +1458,15 @@ int main() {
 	// ...
 
 	// 4. Main Menu Loop
-	bool isRunning = true;
-	while (isRunning) {
-		system("cls");
+// 4. Main Menu Loop
+    bool isRunning = true;
+    while (isRunning) {
+        
+        // Call your shiny new UI function! It will trap the user here
+        // until they press Enter, then it returns their choice.
+        int choice = getMainMenuChoice();
+        system("cls"); // Clear the screen before entering the sub-menu
 
-		cout << "=========================================\n";
-		cout << "       HOSPITAL MANAGEMENT SYSTEM        \n";
-		cout << "=========================================\n";
-		cout << "1. Patient Management\n";
-		cout << "2. Doctor Management\n";
-		cout << "3. Appointments\n";
-		cout << "4. Treatments & Billing\n";
-		cout << "5. Search / Reports\n";
-		cout << "6. Exit\n";
-		cout << "Enter your choice: ";
-
-		int choice;
-		cin >> choice;
 
 		switch(choice) {
 			case 1: {
