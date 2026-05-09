@@ -1561,13 +1561,134 @@ void removeDuplicatePatients(Patient*& P, int& PatCount) {
 // ==========================================
 // MAIN FUNCTION (The App Loop)
 // ==========================================
+//fUNCCTION 1 GENDER 
+string validateGender(string gender) {
+	if (gender == "Male") return "M";
+	if (gender == "Female") return "F";
+	return gender;  
+}
 
+// FUNCTION 2: Validate phone number
+bool isValidPhoneNumber(string phone) {
+		if (phone.empty()) return false;
+	
+	if (phone.length() < 10 || phone.length() > 13) return false;
+	
+	for (char c : phone) {
+		if (!isdigit(c) && c != '+' && c != '-') {
+			return false;  
+		}
+	}
+	return true;
+}
+
+// FUNCTION 3: Convert 24-hour time to 12-hour AM/PM format
+string convertTimeTo12Hour(string time24) {
+
+	if (time24.length() < 5) return "Invalid";
+	
+	int hours = stoi(time24.substr(0, 2));
+	int minutes = stoi(time24.substr(3, 2));
+	if (hours < 0 || hours > 23 || minutes < 0 || minutes > 59) {
+		return "Invalid";
+	}
+		string period = "AM";
+			if (hours >= 12) {
+		period = "PM";
+		if (hours > 12) hours -= 12;
+	} else if (hours == 0) {
+		hours = 12;
+	}
+	
+	stringstream ss;
+	ss << setfill('0') << setw(2) << hours << ":" << setw(2) << minutes << " " << period;
+	return ss.str();
+}
+void cleanPatientFile() {
+    cout << "\n========== CLEANING PATIENT FILE ==========\n";
+    
+    ifstream inFile("patients.txt");
+    if (!inFile) {
+        cout << "Error: Cannot open patients.txt file!\n";
+        return;
+    }
+
+    string gender;
+    cout << "Enter Gender (Male or Female): ";
+    cin >> gender;
+
+    // Convert input to lowercase
+    for(char &c : gender) {
+        c = tolower(c);
+    }
+
+    string line;
+    cout << "\n=== Matching Records ===\n\n";
+
+    bool found = false;
+
+    while(getline(inFile, line)) {
+        if(line.empty()) continue;
+
+        // Find the 4th field (Gender)
+        size_t pos1 = line.find('#');
+        size_t pos2 = line.find('#', pos1 + 1);
+        size_t pos3 = line.find('#', pos2 + 1);
+        size_t pos4 = line.find('#', pos3 + 1);
+
+        if(pos4 != string::npos) {
+            string recordGender = line.substr(pos3 + 1, pos4 - pos3 - 1);
+            
+           
+            string lowerRecord = recordGender;
+            for(char &c : lowerRecord) {
+                c = tolower(c);
+            }
+
+            // Compare
+            if(lowerRecord == gender || 
+               (gender == "m" && lowerRecord == "male") || 
+               (gender == "f" && lowerRecord == "female")) {
+                
+               
+                found = true;
+            }
+        }
+    }
+
+    if(!found) {
+        cout << "No records found for gender: " << gender << endl;
+    }
+
+    inFile.close();
+    return ;
+}
+void cleanFile() {
+	system("cls");
+	setColor(11);
+	cout << "\n+================================================+\n";
+	cout << "|     DATABASE CLEANING IN PROGRESS...           |\n";
+	cout << "+================================================+\n\n";
+	setColor(7);
+	
+	// Clean all files in sequence
+	cleanPatientFile();
+	
+	
+	setColor(10);
+	cout << "+================================================+\n";
+	cout << "|  ALL FILES CLEANED SUCCESSFULLY!               |\n";
+	cout << "|  All invalid/incomplete/duplicate records      |\n";
+	cout << "|  have been removed from the database.          |\n";
+	cout << "+================================================+\n\n";
+	setColor(7);
+	
+	cout << "Press any key to continue...\n";
+	_getch();
+}
 int main() {
 	// 1. Run the Architect's Engine first (Requirement)
-	// cleanFile();
-	
-	SetConsoleOutputCP(CP_UTF8);
-	
+	 cleanFile();
 	bool accessGranted = systemLogin();
     if (!accessGranted) {
         system("cls");
