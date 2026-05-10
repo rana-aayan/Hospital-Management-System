@@ -1558,17 +1558,13 @@ void removeDuplicatePatients(Patient*& P, int& PatCount) {
 	}
 }
 
-// ==========================================
-// MAIN FUNCTION (The App Loop)
-// ==========================================
-//fUNCCTION 1 GENDER 
+
 string validateGender(string gender) {
 	if (gender == "Male") return "M";
 	if (gender == "Female") return "F";
 	return gender;  
 }
 
-// FUNCTION 2: Validate phone number
 bool isValidPhoneNumber(string phone) {
 		if (phone.empty()) return false;
 	
@@ -1582,7 +1578,6 @@ bool isValidPhoneNumber(string phone) {
 	return true;
 }
 
-// FUNCTION 3: Convert 24-hour time to 12-hour AM/PM format
 string convertTimeTo12Hour(string time24) {
 
 	if (time24.length() < 5) return "Invalid";
@@ -1604,91 +1599,80 @@ string convertTimeTo12Hour(string time24) {
 	ss << setfill('0') << setw(2) << hours << ":" << setw(2) << minutes << " " << period;
 	return ss.str();
 }
+
 void cleanPatientFile() {
-    cout << "\n========== CLEANING PATIENT FILE ==========\n";
-    
     ifstream inFile("patients.txt");
-    if (!inFile) {
-        cout << "Error: Cannot open patients.txt file!\n";
-        return;
-    }
+    if (!inFile) return; 
 
-    string gender;
-    cout << "Enter Gender (Male or Female): ";
-    cin >> gender;
-
-    // Convert input to lowercase
-    for(char &c : gender) {
-        c = tolower(c);
-    }
-
+    ofstream tempFile("temp_patients.txt"); 
     string line;
-    cout << "\n=== Matching Records ===\n\n";
+    int cleanedCount = 0;
 
-    bool found = false;
+    while (getline(inFile, line)) {
+        if (line == "") continue;
 
-    while(getline(inFile, line)) {
-        if(line.empty()) continue;
+        stringstream ss(line);
+        string id, name, age, gender, contact, balance;
 
-        // Find the 4th field (Gender)
-        size_t pos1 = line.find('#');
-        size_t pos2 = line.find('#', pos1 + 1);
-        size_t pos3 = line.find('#', pos2 + 1);
-        size_t pos4 = line.find('#', pos3 + 1);
-
-        if(pos4 != string::npos) {
-            string recordGender = line.substr(pos3 + 1, pos4 - pos3 - 1);
-            
-           
-            string lowerRecord = recordGender;
-            for(char &c : lowerRecord) {
-                c = tolower(c);
-            }
-
-            // Compare
-            if(lowerRecord == gender || 
-               (gender == "m" && lowerRecord == "male") || 
-               (gender == "f" && lowerRecord == "female")) {
-                
-               
-                found = true;
-            }
+        getline(ss, id, '#');
+        getline(ss, name, '#');
+        getline(ss, age, '#');
+        getline(ss, gender, '#');
+        getline(ss, contact, '#');
+        getline(ss, balance, '#');
+        if (!isValidPhoneNumber(contact)) {
+            cleanedCount++;
+            continue; 
         }
-    }
-
-    if(!found) {
-        cout << "No records found for gender: " << gender << endl;
+        gender = validateGender(gender);
+        tempFile << id << "#" << name << "#" << age << "#" 
+                 << gender << "#" << contact << "#" << balance << "\n";
     }
 
     inFile.close();
-    return ;
+    tempFile.close();
+    remove("patients.txt");
+    rename("temp_patients.txt", "patients.txt");
 }
+
+void cleanAppointmentFile() {
+    ifstream inFile("appointments.txt");
+    if (!inFile) return;
+
+    ofstream tempFile("temp_appointments.txt");
+    string line;
+
+    while (getline(inFile, line)) {
+        if (line == "") continue;
+
+        stringstream ss(line);
+        string patId, docId, date, time;
+        getline(ss, patId, '#');
+        getline(ss, docId, '#');
+        getline(ss, date, '#');
+        getline(ss, time, '#');
+        if (time.find("AM") == string::npos && time.find("PM") == string::npos) {
+            time = convertTimeTo12Hour(time);
+        }
+        tempFile << patId << "#" << docId << "#" << date << "#" << time << "\n";
+    }
+    inFile.close();
+    tempFile.close();
+    remove("appointments.txt");
+    rename("temp_appointments.txt", "appointments.txt");
+}
+
 void cleanFile() {
-	system("cls");
-	setColor(11);
-	cout << "\n+================================================+\n";
-	cout << "|     DATABASE CLEANING IN PROGRESS...           |\n";
-	cout << "+================================================+\n\n";
-	setColor(7);
-	
-	// Clean all files in sequence
-	cleanPatientFile();
-	
-	
-	setColor(10);
-	cout << "+================================================+\n";
-	cout << "|  ALL FILES CLEANED SUCCESSFULLY!               |\n";
-	cout << "|  All invalid/incomplete/duplicate records      |\n";
-	cout << "|  have been removed from the database.          |\n";
-	cout << "+================================================+\n\n";
-	setColor(7);
-	
-	cout << "Press any key to continue...\n";
-	_getch();
+    cleanPatientFile();
+    cleanAppointmentFile();
 }
+
+// ==========================================
+// MAIN FUNCTION (The App Loop)
+// ==========================================
+
 int main() {
-	// 1. Run the Architect's Engine first (Requirement)
-	 cleanFile();
+	cleanFile();
 	bool accessGranted = systemLogin();
     if (!accessGranted) {
         system("cls");
