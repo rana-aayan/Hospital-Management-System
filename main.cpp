@@ -388,7 +388,33 @@ int getMainMenuChoice() {
     }
 }
 
-// --- Phase 2: Core Data Operations ---
+string validateGender(string gender) {
+    string upperGender = "";
+    for (char c : gender) {
+        upperGender += toupper(c);
+    }
+    if (upperGender == "MALE" || upperGender == "M") {
+        return "Male";
+    }
+    if (upperGender == "FEMALE" || upperGender == "F") {
+        return "Female"; 
+    }
+    return "Invalid"; 
+}
+
+bool isValidPhoneNumber(string phone) {
+		if (phone.empty()) return false;
+	
+	if (phone.length() < 10 || phone.length() > 13) return false;
+	
+	for (char c : phone) {
+		if (!isdigit(c) && c != '+' && c != '-') {
+			return false;  
+		}
+	}
+	return true;
+}
+
 void loadPatientList(Patient*& PatArray, int& PatientCount) {
 	ifstream LoadPat("patients.txt");
 	string dummyline;
@@ -439,31 +465,73 @@ void loadPatientList(Patient*& PatArray, int& PatientCount) {
 	LoadPat.close();
 }
 void addPatient(Patient &P) {
-	int PatID;
-	string PatName;
-	int age;
-	string PatGen, contact;
-	double bal;
-	cout << "Enter Patiend ID: ";
-	cin >> PatID;
-	cin.ignore();
-	cout << "Enter Patient Name: ";
-	getline(cin, PatName);
-	cout << "Enter "<< PatName << "'s Age: ";
-	cin >> age;
-	cin.ignore();
-	cout << "Enter " << PatName << "'s gender (male/female): ";
-	getline(cin, PatGen);
-	cout << "Enter " << PatName << "'s contact No: ";
-	getline(cin, contact);
-	cout << "Enter " << PatName << "'s balance: ";
-	cin >> bal;
-	P.setpatientname(PatName);
-	P.setpatientId(PatID);
-	P.setpatientAge(age);
-	P.setgender(PatGen);
-	P.setcontact(contact);
-	P.setbalance(bal);
+    int PatID;
+    string PatName, PatGen, contact;
+    int age;
+    double bal;
+
+    do {
+        cout << "Enter Patient ID: ";
+        if (!(cin >> PatID)) { 
+            cin.clear();
+            cin.ignore(10000, '\n'); 
+            PatID = 0;
+        }
+    } while (PatID <= 0);
+    cin.ignore(); 
+
+    do {
+        cout << "Enter Patient Name (Required): ";
+        getline(cin, PatName);
+        
+        if (PatName.empty() || PatName.find_first_not_of(' ') == string::npos) {
+            setColor(14);
+            cout << "Name cannot be blank. Please enter a valid name.\n";
+            setColor(7);
+        }
+    } while (PatName.empty() || PatName.find_first_not_of(' ') == string::npos);
+    do {
+        cout << "Enter " << PatName << "'s Age: ";
+        if (!(cin >> age)) {
+            cin.clear();
+            cin.ignore(10000, '\n');
+            age = -1;
+        }
+    } while (age < 0);
+    cin.ignore();
+    do {
+        cout << "Enter " << PatName << "'s gender (M/F): ";
+        getline(cin, PatGen);
+        PatGen = validateGender(PatGen); 
+        
+        if (PatGen == "Invalid") {
+            setColor(14); 
+            cout << "Invalid input. Please type 'M' or 'F'.\n";
+            setColor(7);
+        }
+    } while (PatGen == "Invalid");
+    do {
+        cout << "Enter " << PatName << "'s contact No (Required): ";
+        getline(cin, contact);
+        
+        if (!isValidPhoneNumber(contact)) {
+            setColor(14);
+            cout << "Invalid or missing format. Use 10-13 digits.\n";
+            setColor(7);
+        }
+    } while (!isValidPhoneNumber(contact));
+    cout << "Enter " << PatName << "'s starting balance: Rs. ";
+    if (!(cin >> bal)) {
+        cin.clear();
+        cin.ignore(10000, '\n');
+        bal = 0.0;
+    }
+    P.setpatientId(PatID);
+    P.setpatientname(PatName);
+    P.setpatientAge(age);
+    P.setgender(PatGen);
+    P.setcontact(contact);
+    P.setbalance(bal);
 }
 
 void updatePatient(Patient P[], int PatCount) {
@@ -588,25 +656,29 @@ void deletePatient(Patient P[], int& PatCount) {
 		cout << "Deleted Patient Successfully!\n";
 		deletePat.close();
 	} else {
+		setColor(12);
 		cout << "No such patient ID found, returning to menu.\n";
+		setColor(7);
+		Sleep(1500);
 	}
 }
 
 void viewPatients(Patient P[], int PatCount) {
-	cout << "\n--------------------------------------------------------------------------------------\n";
-	cout << left << setw(8) << "ID" << setw(20) << "Name" << setw(6) << "Age"
-	     << setw(10) << "Gender" << setw(20) << "Contact" << "Balance";
-	cout << "\n--------------------------------------------------------------------------------------\n";
-
+	setColor(11);
+	cout << "\n-------------------------------------------------------------------------------\n";
+	cout << left << setw(8) << "ID" << setw(2) << "|" << setw(18) << "Name" << setw(2) << "|" << setw(6) << "Age"
+	     << setw(2) << "|" << setw(10) << "Gender" << setw(2) << "|" << setw(15) << "Contact" << setw(2) << "|" << setw(11) << "Balance" << "|";
+	cout << "\n-------------------------------------------------------------------------------\n";
+	setColor(7);
 	for (int i = 0; i < PatCount; i++) {
-		cout << left << setw(8) << P[i].getpatientId()
-		     << setw(20) << P[i].getpatientname()
-		     << setw(6) << P[i].getpatientAge()
-		     << setw(10) << P[i].getgender()
-		     << setw(20) << P[i].getcontact()
-		     << "Rs. " << P[i].getbalance() << "\n";
+		cout << left << setw(8) << P[i].getpatientId() << setw(2) << "|"
+		     << setw(18) << P[i].getpatientname() << setw(2) << "|"
+		     << setw(6) << P[i].getpatientAge() << setw(2) << "|"
+		     << setw(10) << P[i].getgender() << setw(2) << "|"
+		     << setw(15) << P[i].getcontact() << setw(2) << "|"
+		     << "Rs. " << setw(7) << P[i].getbalance() << "|" << "\n";
 	}
-	cout << "--------------------------------------------------------------------------------------\n";
+	cout << "---------------------------------------------------------------------------------\n";
 }
 
 //--------------------------------------
@@ -615,7 +687,9 @@ void loadDoctorList(Doctor*& docArray, int& docCount) {
 	string dummyLine;
 	docCount = 0;
 	if (!LoadDoc.is_open()) {
+		setColor(11);
 		cout << "Error: Could not open doctors.txt for reading.\n";
+		setColor(7);
 		return;
 	}
 	while (getline(LoadDoc, dummyLine)) {
@@ -944,7 +1018,11 @@ void viewAppointments(Appointment A[], int totalCount) {
 					cout << "Time: " << A[patIndex].getTime() << endl;
 					return;
 				} else if (!found) {
+					setColor(12);
 					cout << "No appointments for patient with this ID found!" << endl;
+					cout << "Returning to appointments menu\n";
+					Sleep(1000);
+					setColor(7);
 					return;
 				}
 				break;
@@ -954,9 +1032,11 @@ void viewAppointments(Appointment A[], int totalCount) {
 				cout << "Enter Doctor ID: ";
 				cin >> tempDocID;
 				bool found = false;
+				setColor(11);
 				cout << "\n--------------------------------------------------\n";
 				cout << left << setw(10) << "Pat ID" << setw(15) << "Date" << "Time" << "\n";
 				cout << "--------------------------------------------------\n";
+				setColor(7);
 				for (int i = 0; i < totalCount; i++) {
 					if (A[i].getdoctorId() == tempDocID) {
 						found = true;
@@ -967,17 +1047,23 @@ void viewAppointments(Appointment A[], int totalCount) {
 				}
 				cout << "--------------------------------------------------\n";
 				if (!found) {
+					setColor(12);
 					cout << "No appointments found for Doctor ID: " << tempDocID << ".\n";
+					cout << "Returning to menu\n";
+					Sleep(1000);
+					setColor(7);
 					return;
 				}
 				return;
 				break;
 			}
 			case 3: {
+				setColor(11);
 				cout << "\n------------------------------------------" << endl;
 				cout << left << setw(6) << "PatID" << setw(2) << "|" << setw(6) << "DocID" << setw(2) << "|"
 				     << setw(13)  << "Date" << setw(2) << "|" << setw(10) << "Time" << "|" << endl;
 				cout << "------------------------------------------" << endl;
+				setColor(7);
 				for (int i = 0; i < totalCount; i++) {
 					cout << left << setw(6) << A[i].getpatientId() << setw(2) << "|" << setw(6) << A[i].getdoctorId() << setw(2)
 					     << "|" << setw(13) << A[i].getdate() << setw(2) << "|" << setw(10) << A[i].getTime() << "|" << endl;
@@ -993,9 +1079,11 @@ void viewAppointments(Appointment A[], int totalCount) {
 void cancelAppointment(Appointment A[], int totalCount) {
 	int choice;
 	do {
+		setColor(11);
 		cout << "\n=========================================\n";
 		cout << "             Cancel Appointments         \n";
 		cout << "=========================================\n";
+		setColor(7);
 		cout << "1. Cancel Appointment for patient\n";
 		cout << "2. Cancel Appointment for doctor\n";
 		cout << "3. Return to appointments menu\n";
@@ -1022,11 +1110,21 @@ void cancelAppointment(Appointment A[], int totalCount) {
 							DelApp << A[i].getpatientId() << "#" << A[i].getdoctorId() << "#" << A[i].getdate() << "#" << A[i].getTime() << endl;
 						}
 					}
+					setColor(10);
 					cout << "Appointment cancelled successfully!" << endl;
+					Sleep(500);
+					cout << "Returning to menu\n";
+					Sleep(1000);
+					setColor(7);
 					DelApp.close();
 					return;
 				} else if (!found) {
-					cout << "No appointments for patient with this ID found!" << endl;
+					setColor(12);
+					cout << "\nNo appointments for patient with this ID found!" << endl;
+					Sleep(300);
+					cout << "Returning to menu\n";
+					Sleep(1000);
+					setColor(7);
 					return;
 				}
 				break;
@@ -1049,11 +1147,21 @@ void cancelAppointment(Appointment A[], int totalCount) {
 							DelApp << A[i].getpatientId() << "#" << A[i].getdoctorId() << "#" << A[i].getdate() << "#" << A[i].getTime() << endl;
 						}
 					}
+					setColor(10);
 					cout << "Appointment cancelled successfully!" << endl;
+					Sleep(500);
+					cout << "Returning to menu\n";
+					Sleep(1000);
+					setColor(7);
 					DelApp.close();
 					return;
 				} else if (!found) {
+					setColor(12);
 					cout << "No appointments for Doctor with this ID found!" << endl;
+					Sleep(500);
+					cout << "Returning to menu\n";
+					Sleep(1000);
+					setColor(7);
 					return;
 				}
 				break;
@@ -1382,19 +1490,15 @@ void generateBill(Treatment T[], int TreatCount, Patient P[], int PatCount) {
 	cout << right << setw(40) << "Total Outstanding (Due): Rs. " << totalOutstanding << "\n";
 	cout << right << setw(40) << "Patient Wallet Balance: Rs. " << P[patIndex].getbalance() << "\n";
 	cout << "**************************************************************\n\n";
-
-	// Optional: Write this to a text file for extra credit!
-	/*
+	//------------------------ Test -----------------------------------//
 	string filename = "Invoice_" + to_string(tempID) + ".txt";
 	ofstream outBill(filename);
 	outBill << "HOSPITAL INVOICE\n";
-	// ... write the same things to the file ...
 	outBill.close();
 	cout << "A digital copy of this invoice has been saved as " << filename << ".\n";
-	*/
+	//---------------------------------------------------------------------------------//
 }
 
-// --- Phase 4: Search & Polish ---
 void searchPatientsBydoc_ID(Appointment A[], int ApptCount, Patient P[], int PatCount) {
 	int searchDocID;
 	cout << "\nEnter Doctor ID to view their patients: ";
@@ -1559,24 +1663,7 @@ void removeDuplicatePatients(Patient*& P, int& PatCount) {
 }
 
 
-string validateGender(string gender) {
-	if (gender == "Male") return "M";
-	if (gender == "Female") return "F";
-	return gender;  
-}
 
-bool isValidPhoneNumber(string phone) {
-		if (phone.empty()) return false;
-	
-	if (phone.length() < 10 || phone.length() > 13) return false;
-	
-	for (char c : phone) {
-		if (!isdigit(c) && c != '+' && c != '-') {
-			return false;  
-		}
-	}
-	return true;
-}
 
 string convertTimeTo12Hour(string time24) {
 
@@ -1724,7 +1811,9 @@ int main() {
 							AddPat.close();
 							delete[] thePatients;
 							loadPatientList(thePatients, totalPatients);
+							setColor(10);
 							cout << "\nPatient added successfully!\n";
+							setColor(7);
 							break;
 						}
 						case 2: {
@@ -1735,6 +1824,8 @@ int main() {
 							deletePatient(thePatients, totalPatients);
 							delete[] thePatients;
 							loadPatientList(thePatients, totalPatients);
+							delete[] myTreatments;
+							loadTreatmentFile(myTreatments, totalTreatments);
 							break;
 						}
 						case 4: {
@@ -1768,7 +1859,9 @@ int main() {
 							AddDocs.close();
 							delete[] myDoctors;
 							loadDoctorList(myDoctors, totalDoctors);
+							setColor(10);
 							cout << "\nDoctor added successfully!\n";
+							setColor(7);
 							break;
 						}
 						case 2: {
@@ -1779,6 +1872,8 @@ int main() {
 							deleteDoctor(myDoctors, totalDoctors);
 							delete[] myDoctors;
 							loadDoctorList(myDoctors, totalDoctors);
+							delete[] myTreatments;
+							loadTreatmentFile(myTreatments, totalTreatments);
 							break;
 						}
 						case 4: {
@@ -1909,7 +2004,9 @@ int main() {
 							cout << "Returning to Main Menu...\n";
 							break;
 						default:
+							setColor(12);
 							cout << "Invalid choice. Please try again.\n";
+							setColor(7);
 					}
 				} while (reportChoice != 6);
 				break;
